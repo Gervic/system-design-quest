@@ -119,12 +119,137 @@
       "unavailable": "Não conseguimos falar com o servidor. Tente novamente em instantes.",
       "invalid": "Não foi possível processar. Recarregue a página e tente de novo.",
       "unauthorized": "Sua sessão expirou. Entre novamente.",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "not_available": "Esta missão ainda não está disponível. Confira os requisitos e tente de novo."
     }
   },
   "error": {
     "title": "Algo deu errado",
     "body": "Não conseguimos carregar esta página.",
     "retry": "Tentar de novo"
+  },
+  "nav": {
+    "learn": "Aprender",
+    "missions": "Missões",
+    "progress": "Meu progresso"
+  },
+  "careers": {
+    "tech_explorer": "Tech Explorer",
+    "junior_engineer": "Engenheiro Júnior",
+    "software_engineer": "Engenheiro de Software",
+    "senior_engineer": "Engenheiro Sênior",
+    "solution_architect": "Arquiteto de Soluções"
+  },
+  "missions": {
+    "title": "Missões",
+    "subtitle": "Resolva problemas da Nexora Technologies e avance na carreira.",
+    "back": "Voltar às missões",
+    "reward": "Recompensa: {xp} XP",
+    "status": {
+      "completed": "Concluída",
+      "available": "Disponível",
+      "locked": "Bloqueada",
+      "coming_soon": "Em breve"
+    },
+    "requirementsTitle": "O que você precisa fazer",
+    "requirement": {
+      "complete_lesson": "Concluir a lição “{value}”",
+      "prerequisite_mission": "Concluir a missão “{value}”",
+      "min_xp": "Alcançar {value} XP",
+      "unknown": "Cumprir um requisito que ainda não está disponível"
+    },
+    "met": "Feito",
+    "notMet": "Ainda não feito",
+    "goToLessons": "Ir para as lições",
+    "complete": "Concluir missão",
+    "completing": "Concluindo…",
+    "completed": "Missão concluída! Você ganhou {xp} XP.",
+    "alreadyCompleted": "Você já concluiu esta missão.",
+    "newAchievements": "Nova conquista desbloqueada: {names}",
+    "lockedHint": "Cumpra os requisitos acima para concluir esta missão.",
+    "comingSoonHint": "Esta missão ainda está sendo preparada. Volte em breve!",
+    "notAvailable": "Esta missão ainda não está disponível. Confira os requisitos e tente de novo.",
+    "items": {
+      "how-internet-works": {
+        "title": "Como a Internet Funciona",
+        "description": "Conecte dois computadores pela internet.",
+        "story": "A Nexora Technologies acabou de abrir seu primeiro escritório. Antes de tudo, dois computadores precisam conversar entre si."
+      },
+      "build-first-app": {
+        "title": "Construa Seu Primeiro App",
+        "description": "Crie um app simples com cliente, servidor e banco de dados.",
+        "story": "Os primeiros clientes da Nexora querem um app. Entenda como as partes funcionam juntas para poder construí-lo."
+      },
+      "handle-traffic": {
+        "title": "Aguente o Tráfego",
+        "description": "Suporte o crescimento de usuários com escalabilidade e balanceamento de carga.",
+        "story": "O app viralizou e o servidor está sofrendo. Ajude a Nexora a atender muito mais usuários."
+      },
+      "make-it-faster": {
+        "title": "Deixe Mais Rápido",
+        "description": "Melhore o desempenho com cache.",
+        "story": "Os usuários reclamam que as páginas demoram a carregar. Ache o gargalo e acelere tudo."
+      },
+      "never-go-down": {
+        "title": "Nunca Saia do Ar",
+        "description": "Construa confiabilidade com redundância e failover.",
+        "story": "Uma única falha deixou a Nexora fora do ar por uma hora. Garanta que isso nunca mais aconteça."
+      }
+    },
+    "lessons": {
+      "client-server-database": "Cliente, Servidor e Banco de Dados",
+      "how-http-works": "Como funciona uma requisição web (HTTP)"
+    }
+  },
+  "progress": {
+    "title": "Meu progresso",
+    "career": "Etapa da carreira",
+    "level": "Nível {level}",
+    "xpTotal": "{xp} XP no total",
+    "toNext": "Faltam {xp} XP para {career}",
+    "topCareer": "Você chegou à etapa mais alta da carreira!",
+    "xpBar": "Progresso até o próximo nível",
+    "achievements": "Conquistas",
+    "unlocked": "Desbloqueada",
+    "locked": "Bloqueada",
+    "history": "Histórico de XP",
+    "noHistory": "Ainda sem XP. Conclua uma lição para ganhar seus primeiros pontos!",
+    "events": {
+      "lesson_completed": "Lição concluída",
+      "quiz_passed": "Quiz aprovado",
+      "mission_completed": "Missão concluída"
+    },
+    "achievementItems": {
+      "first_steps": {
+        "name": "Primeiros Passos",
+        "description": "Conclua sua primeira lição"
+      },
+      "first_mission": {
+        "name": "Missão Cumprida",
+        "description": "Conclua sua primeira missão"
+      },
+      "architecture_builder": {
+        "name": "Construtor de Arquitetura",
+        "description": "Crie seu primeiro diagrama de arquitetura"
+      },
+      "simulator_pro": {
+        "name": "Mestre do Simulador",
+        "description": "Execute sua primeira simulação"
+      },
+      "xp_collector": {
+        "name": "Colecionador de XP",
+        "description": "Ganhe 500 XP"
+      },
+      "mentors_favorite": {
+        "name": "Queridinho do Mentor",
+        "description": "Reflita sobre 10 decisões de arquitetura"
+      }
+    }
+  },
+  "dashboardLinks": {
+    "learn": "Lições",
+    "missions": "Missões",
+    "progress": "Meu progresso",
+    "label": "Seções principais"
   }
 }

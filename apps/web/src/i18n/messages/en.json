@@ -119,12 +119,137 @@
       "unavailable": "We couldn't reach the server. Please try again in a moment.",
       "invalid": "We couldn't process that. Please reload the page and try again.",
       "unauthorized": "Your session expired. Please log in again.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "not_available": "This mission isn't available yet. Check the requirements and try again."
     }
   },
   "error": {
     "title": "Something went wrong",
     "body": "We couldn't load this page.",
     "retry": "Try again"
+  },
+  "nav": {
+    "learn": "Learn",
+    "missions": "Missions",
+    "progress": "My progress"
+  },
+  "careers": {
+    "tech_explorer": "Tech Explorer",
+    "junior_engineer": "Junior Engineer",
+    "software_engineer": "Software Engineer",
+    "senior_engineer": "Senior Engineer",
+    "solution_architect": "Solution Architect"
+  },
+  "missions": {
+    "title": "Missions",
+    "subtitle": "Solve problems at Nexora Technologies and grow your career.",
+    "back": "Back to missions",
+    "reward": "{xp} XP reward",
+    "status": {
+      "completed": "Completed",
+      "available": "Available",
+      "locked": "Locked",
+      "coming_soon": "Coming soon"
+    },
+    "requirementsTitle": "What you need to do",
+    "requirement": {
+      "complete_lesson": "Complete the lesson “{value}”",
+      "prerequisite_mission": "Complete the mission “{value}”",
+      "min_xp": "Reach {value} XP",
+      "unknown": "Meet a requirement that is not available yet"
+    },
+    "met": "Done",
+    "notMet": "Not done yet",
+    "goToLessons": "Go to lessons",
+    "complete": "Complete mission",
+    "completing": "Completing…",
+    "completed": "Mission completed! You earned {xp} XP.",
+    "alreadyCompleted": "You already completed this mission.",
+    "newAchievements": "New achievement unlocked: {names}",
+    "lockedHint": "Finish the requirements above to complete this mission.",
+    "comingSoonHint": "This mission is still being prepared. Check back soon!",
+    "notAvailable": "This mission isn't available yet. Check the requirements and try again.",
+    "items": {
+      "how-internet-works": {
+        "title": "How the Internet Works",
+        "description": "Connect two computers over the internet.",
+        "story": "Nexora Technologies just opened its first office. Before anything else, two computers need to talk to each other."
+      },
+      "build-first-app": {
+        "title": "Build Your First App",
+        "description": "Create a simple app with a client, a server and a database.",
+        "story": "Nexora's first customers want an app. Learn how its parts work together so you can build it."
+      },
+      "handle-traffic": {
+        "title": "Handle the Traffic",
+        "description": "Support user growth with scaling and load balancing.",
+        "story": "The app went viral and the server is struggling. Help Nexora handle many more users."
+      },
+      "make-it-faster": {
+        "title": "Make It Faster",
+        "description": "Improve performance with caching.",
+        "story": "Users are complaining that pages load slowly. Find the bottleneck and speed things up."
+      },
+      "never-go-down": {
+        "title": "Never Go Down",
+        "description": "Build reliability with redundancy and failover.",
+        "story": "A single failure took Nexora offline for an hour. Make sure it never happens again."
+      }
+    },
+    "lessons": {
+      "client-server-database": "Client, Server and Database",
+      "how-http-works": "How a web request works (HTTP)"
+    }
+  },
+  "progress": {
+    "title": "My progress",
+    "career": "Career stage",
+    "level": "Level {level}",
+    "xpTotal": "{xp} XP in total",
+    "toNext": "{xp} XP until {career}",
+    "topCareer": "You reached the highest career stage!",
+    "xpBar": "Progress to the next level",
+    "achievements": "Achievements",
+    "unlocked": "Unlocked",
+    "locked": "Locked",
+    "history": "XP history",
+    "noHistory": "No XP yet. Complete a lesson to earn your first points!",
+    "events": {
+      "lesson_completed": "Lesson completed",
+      "quiz_passed": "Quiz passed",
+      "mission_completed": "Mission completed"
+    },
+    "achievementItems": {
+      "first_steps": {
+        "name": "First Steps",
+        "description": "Complete your first lesson"
+      },
+      "first_mission": {
+        "name": "Mission Accomplished",
+        "description": "Complete your first mission"
+      },
+      "architecture_builder": {
+        "name": "Architecture Builder",
+        "description": "Create your first architecture diagram"
+      },
+      "simulator_pro": {
+        "name": "Simulator Pro",
+        "description": "Run your first simulation"
+      },
+      "xp_collector": {
+        "name": "XP Collector",
+        "description": "Earn 500 XP"
+      },
+      "mentors_favorite": {
+        "name": "Mentor's Favorite",
+        "description": "Reflect on 10 architecture decisions"
+      }
+    }
+  },
+  "dashboardLinks": {
+    "learn": "Lessons",
+    "missions": "Missions",
+    "progress": "My progress",
+    "label": "Main sections"
   }
 }

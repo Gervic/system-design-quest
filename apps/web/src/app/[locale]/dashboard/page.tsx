@@ -16,9 +16,11 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
     return redirect({ href: '/login', locale });
   }
   const me = result.data;
-  const [t, progress] = await Promise.all([getTranslations('dashboard'), getProgress(locale)]);
+  const [t, progress] = await Promise.all([getTranslations('dashboard'), getProgress(locale)])
+  const tc = await getTranslations('careers');
+  const tn = await getTranslations('dashboardLinks');;
   const name = me.profile?.display_name || me.profile?.username || me.email || '';
-  const level = me.profile?.current_career_level ?? 'tech_explorer';
+  const level = progress.current_career_level;
 
   return (
     <div className="mx-auto max-w-md space-y-6">
@@ -26,7 +28,7 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
       <dl className="grid grid-cols-2 gap-4 rounded-md border border-slate-200 bg-white p-4">
         <div>
           <dt className="text-sm text-slate-600">{t('careerLevel')}</dt>
-          <dd className="font-semibold">{t.has(`careerLevels.${level}`) ? t(`careerLevels.${level}`) : level}</dd>
+          <dd className="font-semibold">{tc.has(level) ? tc(level) : level}</dd>
         </div>
         <div>
           <dt className="text-sm text-slate-600">{t('xp')}</dt>
@@ -39,12 +41,17 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
           </dd>
         </div>
       </dl>
-      <Link
-        href="/learn"
-        className="inline-block rounded-md bg-brand px-4 py-2 font-semibold text-white hover:bg-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-      >
-        {t('continue')}
-      </Link>
+      <nav aria-label={tn('label')} className="flex flex-wrap gap-3">
+        {(['learn', 'missions', 'progress'] as const).map((key, i) => (
+          <Link
+            key={key}
+            href={`/${key}`}
+            className={`rounded-md px-4 py-2 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${i === 0 ? 'bg-brand text-white hover:bg-brand-dark' : 'border border-slate-400 hover:bg-slate-100'}`}
+          >
+            {tn(key)}
+          </Link>
+        ))}
+      </nav>
       <div>
         <LogoutButton />
       </div>
