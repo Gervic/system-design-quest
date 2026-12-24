@@ -1,8 +1,19 @@
-/** Architecture document (contract schema_version "1.0"). Independent of React Flow. */
+import type {
+  ArchitectureGraph as GeneratedGraph,
+  Edge as GeneratedEdge,
+  Node as GeneratedNode,
+} from './graph.generated';
+
+/** Architecture document (contract schema_version "1.0"). Independent of React Flow.
+ *  The shape comes from the backend contract: `graph.generated.ts` is generated from
+ *  packages/contracts/architecture.schema.json (`npm run generate:types`); do not redefine it by hand. */
+export type { Position as GraphPosition } from './graph.generated';
+export type NodeType = GeneratedNode['type'];
 export type ConfigValue = string | number | boolean;
-export type GraphNode = { id: string; type: string; position: { x: number; y: number }; config: Record<string, ConfigValue> };
-export type GraphEdge = { id: string; source: string; target: string };
-export type ArchitectureGraph = { schema_version: '1.0'; nodes: GraphNode[]; edges: GraphEdge[] };
+export type GraphEdge = GeneratedEdge;
+// The schema marks `config` optional because it has a default; the backend always returns it filled in.
+export type GraphNode = GeneratedNode & { config: Record<string, ConfigValue> };
+export type ArchitectureGraph = Omit<GeneratedGraph, 'nodes'> & { nodes: GraphNode[] };
 
 export type ConfigFieldSpec = {
   name: string;
@@ -14,7 +25,7 @@ export type ConfigFieldSpec = {
   choices: string[];
 };
 export type CatalogComponent = {
-  type: string;
+  type: NodeType; // the catalog lists exactly the contract's component types (checked by a backend test)
   category: string;
   simulated: boolean;
   connects_to: string[];

@@ -43,9 +43,13 @@ and the Simulation Engine, so it must stay stable and reproducible.
   versioning policy needs it.
 
 ## Consequences
-- The **TypeScript types in `apps/web/src/lib/builder/types.ts` are written by hand**, so Python and TypeScript can
-  drift. The published JSON Schema and the contract test cover the backend side only; generating the TypeScript types
-  from the schema is a worthwhile follow-up.
+- **The document types on the frontend are generated** from the published schema
+  (`apps/web/scripts/generate-graph-types.mjs` with `json-schema-to-typescript`, output
+  `src/lib/builder/graph.generated.ts`, `npm run generate:types`); a CI step (`npm run check:types`) fails when the
+  committed file is stale, and `types.ts` only layers on top of it (`config` is made required, because the backend
+  always returns it filled in). Chain: Pydantic models -> JSON Schema -> TypeScript. Only the graph document is
+  covered; the other frontend types (catalog entries, validation issues, projects) are still written by hand and
+  can drift from the API responses, which would need the OpenAPI schema.
 - Versions are never pruned. Frequent autosave would grow the table; add a cap or pruning before enabling it.
 - Adding a component means touching the registry, the message catalogs, the validation/simulation behaviour (or
   marking it visual-only) and the tests.

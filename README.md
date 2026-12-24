@@ -142,7 +142,8 @@ build of the web app on ports 8100 and 3100, so it does not touch your developme
 The first run needs the browser: `npx playwright install chromium`.
 
 If you change the architecture graph models, regenerate the contract with
-`python scripts/export_architecture_schema.py` in `apps/api` (a test fails when it is stale). Database changes
+`python scripts/export_architecture_schema.py` in `apps/api` (a test fails when it is stale), then `npm run generate:types` in `apps/web` to refresh the TypeScript types
+(`npm run check:types` fails in CI when they are stale). Database changes
 need an Alembic migration (`alembic revision --autogenerate -m "..."`); a test fails when models and migrations drift.
 
 **CI** (GitHub Actions) runs on every push to `main` and every pull request: backend tests, migrations on
