@@ -13,6 +13,16 @@ from app.database.session import get_db
 from app.main import app
 
 
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits():
+    """The limiter is process-wide state: every test starts with empty windows."""
+    from app.core.rate_limit import limiter
+
+    limiter.reset()
+    yield
+    limiter.reset()
+
+
 @pytest.fixture()
 def db_session():
     engine = create_engine(

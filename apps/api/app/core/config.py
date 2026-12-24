@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     MENTOR_MAX_MESSAGES_PER_SESSION: int = 100
     MENTOR_HISTORY_TURNS: int = 6
 
+    # Authentication rate limits (in-memory, per process)
+    AUTH_WINDOW_SECONDS: int = 900
+    AUTH_LOGIN_MAX_FAILURES_PER_EMAIL: int = 5
+    AUTH_LOGIN_MAX_ATTEMPTS_PER_IP: int = 30
+    AUTH_REGISTER_MAX_PER_IP: int = 10
+    AUTH_TRUST_PROXY_HEADERS: bool = False
+
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:8000"]
     

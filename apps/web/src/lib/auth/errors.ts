@@ -3,6 +3,7 @@ export type AuthErrorCode =
   | 'email_taken'
   | 'username_taken'
   | 'validation'
+  | 'rate_limited'
   | 'unavailable'
   | 'unknown';
 
@@ -15,6 +16,7 @@ export function mapBackendError(status: number, detail: unknown): AuthErrorCode 
     if (text.includes('email')) return 'email_taken';
     return 'unknown';
   }
+  if (status === 429) return 'rate_limited';
   if (status === 422) return 'validation';
   if (status >= 500) return 'unavailable';
   return 'unknown';

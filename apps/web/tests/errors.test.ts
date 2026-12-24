@@ -7,6 +7,7 @@ describe('mapBackendError', () => {
     [409, 'Username already taken', 'username_taken'],
     [409, 'Email or username already in use', 'username_taken'],
     [409, undefined, 'unknown'],
+    [429, { code: 'rate_limited' }, 'rate_limited'],
     [422, [{ msg: 'x' }], 'validation'],
     [500, undefined, 'unavailable'],
     [404, undefined, 'unknown'],

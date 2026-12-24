@@ -54,6 +54,7 @@
       "email_taken": "Este e-mail já está cadastrado.",
       "username_taken": "Este nome de usuário já está em uso.",
       "validation": "Alguns campos são inválidos. Revise e tente novamente.",
+      "rate_limited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",
       "unavailable": "Não conseguimos falar com o servidor. Tente novamente em instantes.",
       "unknown": "Algo deu errado. Tente novamente."
     }

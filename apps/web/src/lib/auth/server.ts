@@ -20,18 +20,24 @@ async function call<T>(path: string, init: RequestInit): Promise<BackendResult<T
   return { ok: true, data: body as T };
 }
 
-export function backendLogin(email: string, password: string) {
+/** Address of the visitor as seen by this server, forwarded so the API can rate limit per visitor. */
+export function clientAddress(request: Request): Record<string, string> {
+  const first = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return first ? { 'X-Forwarded-For': first } : {};
+}
+
+export function backendLogin(email: string, password: string, forward: Record<string, string> = {}) {
   return call<{ access_token: string }>('/auth/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...forward },
     body: JSON.stringify({ email, password }),
   });
 }
 
-export function backendRegister(payload: Record<string, unknown>) {
+export function backendRegister(payload: Record<string, unknown>, forward: Record<string, string> = {}) {
   return call<Me>('/auth/register', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...forward },
     body: JSON.stringify(payload),
   });
 }

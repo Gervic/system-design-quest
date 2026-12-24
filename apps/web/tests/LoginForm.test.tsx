@@ -45,6 +45,15 @@ describe('LoginForm', () => {
     expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
   });
 
+  it('tells the learner to wait when there were too many attempts', async () => {
+    mockFetch(429, { code: 'rate_limited' });
+    renderWithIntl(<LoginForm />);
+    await fill('ana@example.com', 'wrong-pass');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts. Please wait a few minutes');
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
+  });
+
   it('shows a retryable message when the server is unreachable', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('network')));
     renderWithIntl(<LoginForm />);

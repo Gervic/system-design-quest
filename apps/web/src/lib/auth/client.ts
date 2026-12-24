@@ -7,6 +7,7 @@ const CODES: readonly AuthErrorCode[] = [
   'email_taken',
   'username_taken',
   'validation',
+  'rate_limited',
   'unavailable',
   'unknown',
 ];

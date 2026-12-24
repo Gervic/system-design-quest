@@ -39,8 +39,15 @@ and cookies, when used, must be secure and HTTP-only (10).
 - There is **no refresh token and no revocation**: a session ends after 30 minutes and the learner signs in again;
   logout only clears the cookie, and a stolen token stays valid until it expires. Acceptable for now; a refresh or
   session-store design would need a new ADR.
-- **No rate limiting on `/auth/*` yet** (the mentor and content endpoints have limits). `CLAUDE.md` section 10 asks
-  for it, so this is an open gap to close before any public deployment.
+- **Rate limiting on `/auth/*`** (`app/core/rate_limit.py`, in-memory sliding window, answer `429` with
+  `{"code": "rate_limited"}` and `Retry-After`): login allows 5 failed attempts per e-mail and 30 attempts per address
+  in 15 minutes (a success clears the e-mail's failures), and registration allows 10 per address per 15 minutes
+  (`AUTH_*` settings). Unknown e-mails count like real ones, and the check runs before the password is verified.
+  Limits: the state lives in one process (a restart or several workers weaken it; a shared store is the upgrade
+  path), and anyone can lock a known e-mail out of login for 15 minutes by failing on purpose. Behind the Next.js
+  server the backend sees only that server's address, so the handlers forward the visitor's `X-Forwarded-For` and the
+  API uses it only with `AUTH_TRUST_PROXY_HEADERS=true`; enable that only when the API is not reachable directly,
+  otherwise the header can be spoofed. Without it, all visitors share one address bucket.
 - Registration answers 409 for an e-mail that already exists, which lets someone check whether an address is
   registered. It was kept for usability; it should be revisited together with rate limiting.
 - There is no e-mail verification and no password reset.
