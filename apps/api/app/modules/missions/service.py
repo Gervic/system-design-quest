@@ -9,11 +9,12 @@ from app.core.utils import generate_id
 from app.modules.gamification import service as gamification
 from app.modules.architecture import service as architecture
 from app.modules.learning import service as learning
+from app.modules.simulation import service as simulation
 from app.modules.missions import schemas
 
 # Requirement types. Unlock types gate access; completion types define what must be done.
 UNLOCK_TYPES = {"prerequisite_mission", "min_xp"}
-COMPLETION_TYPES = {"complete_lesson", "build_architecture"}  # simulation types arrive with Phase 5
+COMPLETION_TYPES = {"complete_lesson", "build_architecture", "simulation_passed"}
 
 
 class NotFoundError(Exception):
@@ -36,6 +37,7 @@ class _Context:
         }
         self.completed_lessons: Set[str] = learning.completed_lesson_slugs(db, user.id)
         self.built_architectures: Set[str] = architecture.satisfied_mission_slugs(db, user.id)
+        self.passed_simulations: Set[str] = simulation.passed_mission_slugs(db, user.id)
         self.total_xp: int = user.profile.total_xp or 0 if user.profile else 0
 
 
@@ -48,6 +50,8 @@ def _met(req_type: str, value: str, ctx: _Context) -> bool:
         return value in ctx.completed_lessons
     if req_type == "build_architecture":
         return value in ctx.built_architectures
+    if req_type == "simulation_passed":
+        return value in ctx.passed_simulations
     return False  # unknown requirement types are never satisfied
 
 

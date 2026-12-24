@@ -30,6 +30,7 @@ MISSION_REQUIREMENTS = {
         ("complete_lesson", "client-server-database"),
         ("complete_lesson", "how-http-works"),
         ("build_architecture", "build-first-app"),
+        ("simulation_passed", "build-first-app"),
     ],
     "handle-traffic": [("prerequisite_mission", "build-first-app")],
     "make-it-faster": [("prerequisite_mission", "handle-traffic")],

@@ -150,3 +150,50 @@ def list_runs(db: Session, user: User, architecture_id: str, limit: int, offset:
         .order_by(SimulationRun.created_at.desc(), SimulationRun.id).offset(offset).limit(limit).all()
     )
     return [schemas.RunSummary(**_summary(r, _version_number(db, r))) for r in runs]
+
+
+# The scenario a design must handle to "pass" a mission: normal traffic, at no less than its default load.
+PASSING_SCENARIO = "steady-traffic"
+
+
+def passed_mission_slugs(db: Session, user_id: str) -> set:
+    """Public helper for the missions module: slugs of missions for which the user has a run that
+    (1) used the passing scenario at its full default load, (2) ended healthy, and (3) was made
+    on an architecture version that satisfies the mission's architecture rules."""
+    from app.modules.architecture import mission_rules
+    from app.modules.architecture.graph import ArchitectureGraph
+    from pydantic import ValidationError
+
+    scenario = db.query(Scenario).filter_by(slug=PASSING_SCENARIO).first()
+    if scenario is None:
+        return set()
+    minimum = ScenarioParams.model_validate(scenario.parameters).requests_per_second
+    runs = (
+        db.query(SimulationRun)
+        .join(ArchitectureProject, ArchitectureProject.id == SimulationRun.architecture_id)
+        .filter(ArchitectureProject.user_id == user_id, SimulationRun.scenario_id == scenario.id)
+        .all()
+    )
+    passed, checked = set(), {}
+    for run in runs:
+        data = run.results or {}
+        if data.get("result", {}).get("outcome") != "healthy":
+            continue
+        if data.get("scenario", {}).get("requests_per_second", 0) < minimum:
+            continue
+        vid = run.architecture_version_id
+        if vid not in checked:
+            version = db.get(ArchitectureVersion, vid) if vid else None
+            satisfied = set()
+            if version is not None:
+                try:
+                    graph = ArchitectureGraph.model_validate(version.architecture)
+                    for slug in mission_rules.MISSION_RULES:
+                        checks = mission_rules.check_mission(graph, slug)
+                        if checks and all(c["met"] for c in checks):
+                            satisfied.add(slug)
+                except ValidationError:
+                    pass
+            checked[vid] = satisfied
+        passed |= checked[vid]
+    return passed
