@@ -164,6 +164,8 @@ class LessonProgressResponse(BaseModel):
 
 class MeResponse(UserResponse):
     profile: Optional[ProfileResponse] = None
+    # Lets the frontend show editorial links. It is a display hint only: every admin route re-checks the role.
+    is_admin: bool = False
 
 # Token Schema
 class Token(BaseModel):

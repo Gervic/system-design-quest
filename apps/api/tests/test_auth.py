@@ -73,3 +73,14 @@ def test_me_rejects_inactive_user(client, db_session):
     db_session.commit()
     r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 401
+
+
+def test_me_reports_the_admin_role_as_a_display_hint(client, db_session):
+    from app.core.models import User
+    from tests.conftest import make_user
+
+    headers = make_user(client, "ana")
+    assert client.get("/api/v1/auth/me", headers=headers).json()["is_admin"] is False
+    db_session.query(User).filter_by(email="ana@example.com").update({"is_admin": True})
+    db_session.commit()
+    assert client.get("/api/v1/auth/me", headers=headers).json()["is_admin"] is True
