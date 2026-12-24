@@ -24,7 +24,8 @@ independent of LLMs, explicit about its simplifications and never presented as a
   `ENGINE_VERSION`.
 - **Scenarios** are versioned in code (`scenarios.py`) and mirrored in the `scenarios` table: normal traffic, growing
   traffic (5x, 1,500 requests per second), popular pages (1,500 requests per second that all need data, for the cache
-  mission), traffic spike (10x), server failure and database failure. A run stores the architecture version, the scenario parameters it
+  mission), traffic spike (10x), server failure, peak traffic with a server down (1,500 requests per second and one
+  application server failed, for the redundancy mission) and database failure. A run stores the architecture version, the scenario parameters it
   used, the engine version, the input hash and the result, so later edits to a scenario never change a past run. The
   learner can override the load (1 to 100,000 requests per second).
 - **Explainability:** every result lists its assumptions (`steady_state`, `equal_split`, `one_read_per_request`,
@@ -35,7 +36,8 @@ independent of LLMs, explicit about its simplifications and never presented as a
 - **Unsupported input:** a graph with a cycle is rejected with `cycle_not_supported` instead of guessing.
 - **Mission use:** a mission requirement can ask for a healthy run of a given scenario at a minimum load on a design
   that satisfies the mission's rules. Each mission names its scenario (`MISSION_SCENARIOS`: Mission 2 uses normal
-  traffic, Mission 3 growing traffic, Mission 4 popular pages), and a run of another scenario does not count. The check runs on the server; the AI Mentor can only read these results.
+  traffic, Mission 3 growing traffic, Mission 4 popular pages, Mission 5
+  peak traffic with a server down), and a run of another scenario does not count. The check runs on the server; the AI Mentor can only read these results.
 - Runs per project are capped at the 50 most recent.
 
 ## Alternatives considered
@@ -51,3 +53,7 @@ independent of LLMs, explicit about its simplifications and never presented as a
   test with hand-calculated numbers for the change. Old runs keep the version that produced them.
 - Message queues and background workers do not yet affect the simulation, so designs that depend on asynchronous
   processing cannot be evaluated until a new engine version models them.
+- Failover exists only at the load balancer, which stops sending traffic to failed servers. Clients, DNS and servers
+  split traffic equally even when a destination has failed, and a server splits database reads equally among its
+  databases. A failed load balancer or database therefore still takes its share of traffic down, and database
+  replication is not modelled. Mission 5 teaches redundancy and spare capacity of application servers only.

@@ -168,7 +168,9 @@
       "build_architecture_handle-traffic": "Monte uma arquitetura em que um balanceador de carga divide o tráfego entre pelo menos dois servidores que usam um mesmo banco de dados",
       "simulation_passed_handle-traffic": "Execute a simulação “Tráfego crescente” no seu desenho e obtenha um resultado saudável",
       "build_architecture_make-it-faster": "Monte uma arquitetura em que um servidor consulta primeiro um cache e o banco de dados só para o que o cache não tem",
-      "simulation_passed_make-it-faster": "Execute a simulação “Páginas populares” no seu desenho e obtenha um resultado saudável"
+      "simulation_passed_make-it-faster": "Execute a simulação “Páginas populares” no seu desenho e obtenha um resultado saudável",
+      "build_architecture_never-go-down": "Monte uma arquitetura com um balanceador de carga na frente de servidores redundantes que compartilham um banco de dados",
+      "simulation_passed_never-go-down": "Execute a simulação “Pico de tráfego com um servidor fora do ar” no seu desenho e obtenha um resultado saudável"
     },
     "met": "Feito",
     "notMet": "Ainda não feito",
@@ -205,7 +207,7 @@
       "never-go-down": {
         "title": "Nunca Saia do Ar",
         "description": "Construa confiabilidade com redundância e failover.",
-        "story": "Uma única falha deixou a Nexora fora do ar por uma hora. Garanta que isso nunca mais aconteça."
+        "story": "Uma única falha deixou a Nexora fora do ar por uma hora. Garanta que isso nunca mais aconteça: quando um servidor quebra, os outros precisam conseguir carregar a carga. O banco de dados do desenho inicial já é grande o bastante."
       }
     },
     "lessons": {
@@ -214,7 +216,9 @@
       "scaling-up-and-out": "Quando chegam mais pessoas: escalabilidade",
       "load-balancer-basics": "Balanceadores de carga: dividindo o trabalho",
       "latency-and-bottlenecks": "Por que está lento? Latência e gargalos",
-      "caching-basics": "Cache: respondendo mais rápido com um atalho"
+      "caching-basics": "Cache: respondendo mais rápido com um atalho",
+      "redundancy-and-failover": "Quando algo quebra: redundância e failover",
+      "availability-and-spare-capacity": "Continuar no ar: disponibilidade e folga de capacidade"
     },
     "goToBuilder": "Abrir o builder"
   },
@@ -471,6 +475,10 @@
       "traffic-spike": {
         "name": "Pico de tráfego",
         "description": "Uma onda repentina de visitantes, dez vezes a carga normal."
+      },
+      "peak-server-failure": {
+        "name": "Pico de tráfego com um servidor fora do ar",
+        "description": "Tráfego intenso, e um servidor de aplicação para de funcionar. Os outros dão conta?"
       },
       "server-failure": {
         "name": "Falha de servidor",

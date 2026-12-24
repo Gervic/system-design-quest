@@ -135,3 +135,21 @@ describe('guided start for Mission 4', () => {
     for (const e of g.edges) expect([ids.has(e.source), ids.has(e.target)]).toEqual([true, true]);
   });
 });
+
+describe('guided start for Mission 5', () => {
+  const g = GUIDED_START['never-go-down'];
+
+  it('starts balanced with two servers, so that one failure leaves too little capacity', () => {
+    const servers = g.nodes.filter((n) => n.type === 'api_server');
+    expect(servers).toHaveLength(2);
+    expect(servers.every((n) => n.config.capacity_rps === 1000)).toBe(true);
+    expect(g.edges.filter((e) => e.source === 'load_balancer_1')).toHaveLength(2);
+  });
+
+  it('has unique ids and only references existing nodes', () => {
+    const ids = new Set(g.nodes.map((n) => n.id));
+    expect(ids.size).toBe(g.nodes.length);
+    expect(new Set(g.edges.map((e) => e.id)).size).toBe(g.edges.length);
+    for (const e of g.edges) expect([ids.has(e.source), ids.has(e.target)]).toEqual([true, true]);
+  });
+});

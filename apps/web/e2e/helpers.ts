@@ -90,6 +90,22 @@ export const LESSONS = {
       'Cached data is always identical to what is in the database.': 'False',
     },
   },
+  redundancy: {
+    title: 'When something breaks: redundancy and failover',
+    answers: {
+      'What is a single point of failure?': 'A component that takes the whole system down if it fails',
+      'What is failover?': 'Moving the work from a failed component to a healthy one',
+      'Running the application on a single, very powerful server removes the single point of failure.': 'False',
+    },
+  },
+  availability: {
+    title: 'Staying up: availability and spare capacity',
+    answers: {
+      '1,500 requests per second arrive and each server handles 1,000. Two servers share the work. One fails. What happens?': 'The remaining server loses about 500 requests per second',
+      'What does N+1 mean?': 'Planning one more component than the load needs',
+      'Adding a second server is always enough to survive the failure of one server.': 'False',
+    },
+  },
 } as const;
 
 export async function openMission(page: Page, title: string) {
@@ -156,6 +172,28 @@ export async function completeScalingMission(page: Page) {
   await page.getByRole('button', { name: 'Run simulation' }).click();
   await expect(page.getByText('The system handles this scenario.')).toBeVisible();
   await openMission(page, 'Handle the Traffic');
+  await page.getByRole('button', { name: 'Complete mission' }).click();
+  await expect(page.getByText(/Mission completed! You earned \d+ XP\./)).toBeVisible();
+}
+
+/** Mission 4 end to end (needs Mission 3 done): lessons, a cache used by both servers, a healthy run. */
+export async function completeCachingMission(page: Page) {
+  await completeLesson(page, LESSONS.latency.title, LESSONS.latency.answers);
+  await completeLesson(page, LESSONS.caching.title, LESSONS.caching.answers);
+  await openMission(page, 'Make It Faster');
+  await page.getByRole('button', { name: 'Build your architecture' }).click();
+  await expect(page).toHaveURL(/\/en\/builder\/[\w-]+/);
+  await page.getByRole('button', { name: 'Add Cache' }).click();
+  await selectNode(page, 'api_server_1');
+  await connect(page, 'cache_1');
+  await selectNode(page, 'api_server_2');
+  await connect(page, 'cache_1');
+  await saveDesign(page);
+  await page.getByRole('link', { name: 'Simulate' }).click();
+  await page.getByRole('radio', { name: /Popular pages/ }).check();
+  await page.getByRole('button', { name: 'Run simulation' }).click();
+  await expect(page.getByText('The system handles this scenario.')).toBeVisible();
+  await openMission(page, 'Make It Faster');
   await page.getByRole('button', { name: 'Complete mission' }).click();
   await expect(page.getByText(/Mission completed! You earned \d+ XP\./)).toBeVisible();
 }

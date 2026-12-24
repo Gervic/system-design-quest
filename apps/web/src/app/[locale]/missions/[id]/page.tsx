@@ -12,6 +12,7 @@ const MISSION_SCENARIO: Record<string, string> = {
   'build-first-app': 'steady-traffic',
   'handle-traffic': 'growing-traffic',
   'make-it-faster': 'popular-pages',
+  'never-go-down': 'peak-server-failure',
 };
 
 export default async function MissionPage({ params: { locale, id } }: { params: { locale: string; id: string } }) {

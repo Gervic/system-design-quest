@@ -50,14 +50,15 @@ engineering rules and module boundaries.
 - **Learning Engine** — localized lessons with server-graded quizzes.
 - **Gamification** — XP granted only by the backend, once per event (retry-safe), career levels and achievements.
 - **Missions** — the five Tech Foundations missions are defined. Missions 2 (“Build Your First App”), 3
-  (“Handle the Traffic”) and 4 (“Make It Faster”) are fully playable: each needs its lessons, a design that meets the
+  (“Handle the Traffic”), 4 (“Make It Faster”) and 5 (“Never Go Down”) are fully playable: each needs its lessons, a design that meets the
   mission's requirements and a healthy simulation of the mission's scenario. Mission 3 asks the learner to scale out
   (a load balancer in front of at least two servers sharing one database); Mission 4 to find the database
-  bottleneck and put a cache in front of it.
+  bottleneck and put a cache in front of it; Mission 5 to keep the app running when a server fails, which needs spare
+  capacity in the remaining servers.
 - **Architecture Builder** — React Flow canvas over a versioned, library-independent graph contract, with
   backend validation, versioned saves and a text alternative to the diagram.
-- **Simulation Engine** — deterministic, LLM-free steady-state model with six scenarios (normal traffic,
-  growing traffic, popular pages, traffic spike, server failure, database failure), bottleneck analysis and run comparison.
+- **Simulation Engine** — deterministic, LLM-free steady-state model with seven scenarios (normal traffic,
+  growing traffic, popular pages, traffic spike, server failure, peak traffic with a server down, database failure), bottleneck analysis and run comparison.
 - **AI Mentor** — Socratic hints grounded in the learner's own validation and simulation results. It never
   grades, grants XP or unlocks missions. The default provider is rule based (no external service).
 - **Content generation** — admin-only workflow: Claude drafts a lesson, a deterministic validator checks it,
@@ -65,7 +66,9 @@ engineering rules and module boundaries.
 
 ### Known limitations
 
-- Only Missions 2, 3 and 4 are playable. Missions 1 and 5 are listed but show as “coming soon”.
+- Only Missions 2 to 5 are playable. Mission 1 (“How the Internet Works”) is listed but shows as “coming soon”.
+- Failover is modelled only at the load balancer: the simulator does not yet route around a failed load balancer or
+  database (no replicas), so those stay single points of failure.
 - The simulator counts requests, not time: it finds bottlenecks but does not measure latency (the lessons say so).
 - The Anthropic content adapter has been tested with fake clients only. A first real generation needs your own
   `ANTHROPIC_API_KEY` and should be reviewed by hand.

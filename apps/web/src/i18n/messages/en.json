@@ -168,7 +168,9 @@
       "build_architecture_handle-traffic": "Build an architecture where a load balancer shares the traffic between at least two servers that use one database",
       "simulation_passed_handle-traffic": "Run the “Growing traffic” simulation on your design and get a healthy result",
       "build_architecture_make-it-faster": "Build an architecture where a server asks a cache first and the database only for what the cache does not have",
-      "simulation_passed_make-it-faster": "Run the “Popular pages” simulation on your design and get a healthy result"
+      "simulation_passed_make-it-faster": "Run the “Popular pages” simulation on your design and get a healthy result",
+      "build_architecture_never-go-down": "Build an architecture with a load balancer in front of redundant servers that share one database",
+      "simulation_passed_never-go-down": "Run the “Peak traffic with a server down” simulation on your design and get a healthy result"
     },
     "met": "Done",
     "notMet": "Not done yet",
@@ -205,7 +207,7 @@
       "never-go-down": {
         "title": "Never Go Down",
         "description": "Build reliability with redundancy and failover.",
-        "story": "A single failure took Nexora offline for an hour. Make sure it never happens again."
+        "story": "A single failure took Nexora offline for an hour. Make sure it never happens again: when a server breaks, the others must be able to carry the load. The database in the starter design is already big enough."
       }
     },
     "lessons": {
@@ -214,7 +216,9 @@
       "scaling-up-and-out": "When more people arrive: scaling",
       "load-balancer-basics": "Load balancers: sharing the work",
       "latency-and-bottlenecks": "Why is it slow? Latency and bottlenecks",
-      "caching-basics": "Caching: answering faster with a shortcut"
+      "caching-basics": "Caching: answering faster with a shortcut",
+      "redundancy-and-failover": "When something breaks: redundancy and failover",
+      "availability-and-spare-capacity": "Staying up: availability and spare capacity"
     },
     "goToBuilder": "Open the builder"
   },
@@ -471,6 +475,10 @@
       "traffic-spike": {
         "name": "Traffic spike",
         "description": "A sudden surge of visitors, ten times the normal load."
+      },
+      "peak-server-failure": {
+        "name": "Peak traffic with a server down",
+        "description": "Busy traffic, and one application server stops working. Can the rest keep up?"
       },
       "server-failure": {
         "name": "Server failure",
