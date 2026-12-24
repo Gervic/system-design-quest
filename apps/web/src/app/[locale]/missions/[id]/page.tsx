@@ -29,12 +29,15 @@ export default async function MissionPage({ params: { locale, id } }: { params: 
       return t('requirement.prerequisite_mission', { value: name });
     }
     if (type === 'build_architecture') return t('requirement.build_architecture');
+    if (type === 'simulation_passed') return t('requirement.simulation_passed');
     if (type === 'min_xp') return t('requirement.min_xp', { value });
     return t('requirement.unknown');
   };
 
   const needsBuild = mission.requirements.some((r) => r.type === 'build_architecture');
   const existingProject = projects.find((p) => p.mission_id === mission.id);
+  const needsSimulation = mission.requirements.some((r) => r.type === 'simulation_passed');
+  const simulationMet = mission.requirements.some((r) => r.type === 'simulation_passed' && r.met);
   const allMet = mission.requirements.every((r) => r.met);
   const canComplete = mission.status === 'available' && allMet;
 
@@ -77,6 +80,16 @@ export default async function MissionPage({ params: { locale, id } }: { params: 
             ) : (
               <CreateProjectButton label={tb('buildForMission')} missionId={mission.id} missionSlug={mission.slug} primary={false} />
             )}
+          </div>
+        )}
+        {needsSimulation && existingProject && !simulationMet && mission.status !== 'coming_soon' && (
+          <div className="pt-1">
+            <Link
+              href={`/builder/${existingProject.id}/simulate`}
+              className="inline-block rounded-md border border-brand px-4 py-2 font-semibold text-brand hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              {tb('simulate')}
+            </Link>
           </div>
         )}
         {mission.requirements.some((r) => r.type === 'complete_lesson' && !r.met) && (

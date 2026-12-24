@@ -157,7 +157,8 @@
       "prerequisite_mission": "Concluir a missão “{value}”",
       "min_xp": "Alcançar {value} XP",
       "unknown": "Cumprir um requisito que ainda não está disponível",
-      "build_architecture": "Construir uma arquitetura com cliente, servidor e banco de dados"
+      "build_architecture": "Construir uma arquitetura com cliente, servidor e banco de dados",
+      "simulation_passed": "Execute uma simulação de tráfego normal no seu desenho e obtenha um resultado saudável"
     },
     "met": "Feito",
     "notMet": "Ainda não feito",
@@ -415,6 +416,173 @@
         "name": "Worker em segundo plano",
         "description": "Um programa que pega tarefas da fila e faz o trabalho lento (enviar e-mails, redimensionar imagens) longe da requisição do usuário."
       }
-    }
+    },
+    "simulate": "Simular"
+  },
+  "simulation": {
+    "title": "Simulação",
+    "subtitle": "Teste como este desenho se comporta sob tráfego.",
+    "back": "Voltar ao construtor",
+    "forVersion": "Simulando a versão salva {n} de “{title}”.",
+    "unsavedNote": "A simulação usa a última versão salva. Salve suas alterações no construtor antes.",
+    "scenarioLabel": "Cenário",
+    "loadLabel": "Requisições por segundo (opcional)",
+    "loadHint": "Deixe em branco para usar a carga normal do cenário ({rps}). Entre 1 e 100.000.",
+    "loadInvalid": "Informe um número inteiro entre 1 e 100.000.",
+    "run": "Executar simulação",
+    "running": "Simulando…",
+    "runningStatus": "Executando a simulação",
+    "scenarios": {
+      "steady-traffic": {
+        "name": "Tráfego normal",
+        "description": "Um dia típico: tráfego constante e tudo funcionando."
+      },
+      "traffic-spike": {
+        "name": "Pico de tráfego",
+        "description": "Uma onda repentina de visitantes, dez vezes a carga normal."
+      },
+      "server-failure": {
+        "name": "Falha de servidor",
+        "description": "Um servidor de aplicação para de funcionar. O sistema sobrevive?"
+      },
+      "database-failure": {
+        "name": "Falha do banco de dados",
+        "description": "O banco de dados fica indisponível. O que ainda funciona?"
+      }
+    },
+    "errors": {
+      "unauthorized": "Sua sessão expirou. Entre novamente.",
+      "not_found": "Não encontramos esta arquitetura ou execução.",
+      "cycle": "Este desenho tem um ciclo, e o simulador ainda não suporta ciclos. Remova o ciclo no construtor e tente de novo.",
+      "invalid": "Não foi possível executar a simulação com estas configurações.",
+      "unavailable": "O serviço de simulação está indisponível. Tente novamente em instantes.",
+      "loadRun": "Não foi possível carregar essa execução."
+    },
+    "outcome": {
+      "healthy": "Saudável",
+      "degraded": "Degradado",
+      "failing": "Falhando"
+    },
+    "outcomeText": {
+      "healthy": "O sistema aguenta este cenário.",
+      "degraded": "O sistema atende a maioria das requisições, mas perde algumas.",
+      "failing": "O sistema perde a maioria das requisições neste cenário."
+    },
+    "status": {
+      "healthy": "Saudável",
+      "saturated": "Perto do limite",
+      "overloaded": "Sobrecarregado",
+      "failed": "Com falha",
+      "idle": "Sem tráfego",
+      "ignored": "Não simulado"
+    },
+    "result": {
+      "title": "Resultado",
+      "runInfo": "Cenário “{scenario}” · {rps} requisições/s · versão {version} do desenho",
+      "technical": "Motor {engine} · execução {hash}",
+      "metricsTitle": "Números principais",
+      "offered": "Requisições recebidas/s",
+      "successful": "Requisições atendidas/s",
+      "failed": "Requisições perdidas/s",
+      "successRate": "Taxa de sucesso",
+      "dbQueries": "Consultas ao banco/s",
+      "cacheHit": "Taxa de acerto do cache",
+      "componentsTitle": "O que aconteceu com cada componente",
+      "componentsCaption": "Carga e estado de cada componente nesta simulação",
+      "colComponent": "Componente",
+      "colStatus": "Estado",
+      "colUsage": "Uso",
+      "colOffered": "Recebe/s",
+      "colProcessed": "Atende/s",
+      "colDropped": "Perde/s",
+      "capacity": "capacidade {n}/s",
+      "unlimited": "sem limite",
+      "bottlenecksTitle": "Gargalos",
+      "noBottlenecks": "Nenhum gargalo encontrado. Nada está sobrecarregado nem com falha.",
+      "primary": "Gargalo principal",
+      "recommendationsTitle": "O que você pode tentar",
+      "assumptionsTitle": "Como este modelo funciona",
+      "assumptionsHint": "O simulador é um modelo didático simplificado, não um benchmark real."
+    },
+    "bottleneck": {
+      "overloaded": "{component} recebe {offered}/s, mas só consegue atender {capacity}/s, então cerca de {lost}/s se perdem.",
+      "failed": "{component} está com falha, então cerca de {lost}/s de requisições se perdem.",
+      "near_capacity": "{component} está usando {usage} da sua capacidade. Ainda aguenta, mas tem pouca folga para crescer.",
+      "no_traffic_source": "Nenhum cliente está enviando requisições, então nada entra no sistema."
+    },
+    "cause": {
+      "failed": "o componente falhou",
+      "capacity": "ele atingiu a capacidade",
+      "no_route": "não há conexão para uma próxima etapa",
+      "no_healthy_backend": "não há servidor funcionando atrás dele",
+      "no_client": "nenhum cliente está conectado"
+    },
+    "recommendation": {
+      "add_client": "Adicione um navegador ou app mobile para que as requisições entrem no sistema.",
+      "add_application_servers": "Adicione mais servidores de aplicação atrás do balanceador para dividir o trabalho de {component}.",
+      "add_load_balancer_and_servers": "Coloque um balanceador de carga na frente de {component} e adicione mais servidores, para dividir o trabalho.",
+      "raise_load_balancer_capacity": "{component} é um limite. Aumente a capacidade dele.",
+      "add_cache": "Adicione um cache na frente de {component} para que menos requisições cheguem até ele.",
+      "reduce_database_load": "{component} está sobrecarregado mesmo com cache. Aumente a capacidade do cache ou reduza as consultas que chegam ao banco.",
+      "raise_cache_capacity": "{component} é um limite. Aumente a capacidade dele.",
+      "single_point_of_failure": "{component} é um ponto único de falha. Adicione um segundo para o sistema sobreviver se ele falhar.",
+      "failure_absorbed": "A falha foi absorvida: outros componentes continuaram atendendo.",
+      "design_handles_load": "Este desenho aguenta o cenário. Tente um mais difícil, como o pico de tráfego."
+    },
+    "assumption": {
+      "steady_state": "O tráfego é constante. Não há subida gradual, fila nem passagem de tempo.",
+      "equal_split": "O tráfego é dividido igualmente entre os destinos disponíveis.",
+      "one_read_per_request": "Cada requisição precisa de uma leitura no banco, a menos que o cache responda.",
+      "cache_overload_bypass": "Consultas acima da capacidade de um cache vão direto ao banco de dados.",
+      "balancer_skips_failed": "Um balanceador de carga para de enviar tráfego a servidores com falha.",
+      "no_latency_model": "A latência (tempo de resposta) não é modelada nesta versão.",
+      "visual_only_ignored": "Filas de mensagens e workers são desenhados, mas ainda não carregam tráfego.",
+      "not_a_benchmark": "Os números explicam conceitos. Não são desempenho real de produção."
+    },
+    "history": {
+      "title": "Histórico de execuções",
+      "empty": "Nenhuma execução ainda. Execute uma simulação para vê-la aqui.",
+      "caption": "Execuções de simulação desta arquitetura, da mais recente para a mais antiga",
+      "colWhen": "Quando",
+      "colScenario": "Cenário",
+      "colVersion": "Desenho",
+      "colResult": "Resultado",
+      "colView": "Abrir",
+      "colCompare": "Comparar",
+      "view": "Ver",
+      "version": "v{n}",
+      "compareSelect": "Comparar a execução de {when}",
+      "compareHint": "Selecione duas execuções para compará-las.",
+      "compareButton": "Comparar execuções selecionadas",
+      "compareNeedTwo": "Selecione exatamente duas execuções."
+    },
+    "compare": {
+      "title": "Antes e depois",
+      "intro": "“Antes” é a execução mais antiga e “depois” a mais recente.",
+      "caption": "Diferença entre duas execuções",
+      "colMetric": "Número",
+      "colBefore": "Antes",
+      "colAfter": "Depois",
+      "colChange": "Mudança",
+      "successRate": "Taxa de sucesso",
+      "successful": "Requisições atendidas/s",
+      "failed": "Requisições perdidas/s",
+      "dbQueries": "Consultas ao banco/s",
+      "better": "melhor",
+      "worse": "pior",
+      "same": "igual",
+      "differentScenario": "Estas execuções usaram cenários diferentes, então os números não são diretamente comparáveis.",
+      "differentLoad": "Estas execuções usaram cargas diferentes, então os números não são diretamente comparáveis.",
+      "resolved": "Deixou de ser gargalo: {names}",
+      "introduced": "Novo gargalo: {names}",
+      "noChange": "Os gargalos são os mesmos nas duas execuções.",
+      "close": "Fechar comparação"
+    },
+    "missionBox": {
+      "title": "Objetivo da missão",
+      "passed": "Pronto: o tráfego normal é atendido pelo seu desenho.",
+      "pending": "Execute o cenário “Tráfego normal” em um desenho completo, com a carga normal ou maior, e obtenha um resultado saudável."
+    },
+    "nav": "Simular"
   }
 }

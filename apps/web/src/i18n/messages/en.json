@@ -157,7 +157,8 @@
       "prerequisite_mission": "Complete the mission “{value}”",
       "min_xp": "Reach {value} XP",
       "unknown": "Meet a requirement that is not available yet",
-      "build_architecture": "Build an architecture with a client, a server and a database"
+      "build_architecture": "Build an architecture with a client, a server and a database",
+      "simulation_passed": "Run a simulation of normal traffic on your design and get a healthy result"
     },
     "met": "Done",
     "notMet": "Not done yet",
@@ -415,6 +416,173 @@
         "name": "Background worker",
         "description": "A program that takes tasks from a queue and does slow work (sending emails, resizing images) away from the user's request."
       }
-    }
+    },
+    "simulate": "Simulate"
+  },
+  "simulation": {
+    "title": "Simulation",
+    "subtitle": "Test how this design behaves under traffic.",
+    "back": "Back to the builder",
+    "forVersion": "Simulating saved version {n} of “{title}”.",
+    "unsavedNote": "The simulation uses the last saved version. Save your changes in the builder first.",
+    "scenarioLabel": "Scenario",
+    "loadLabel": "Requests per second (optional)",
+    "loadHint": "Leave empty to use the scenario's normal load ({rps}). Between 1 and 100,000.",
+    "loadInvalid": "Enter a whole number between 1 and 100,000.",
+    "run": "Run simulation",
+    "running": "Simulating…",
+    "runningStatus": "Running the simulation",
+    "scenarios": {
+      "steady-traffic": {
+        "name": "Normal traffic",
+        "description": "A typical day: steady traffic and everything works."
+      },
+      "traffic-spike": {
+        "name": "Traffic spike",
+        "description": "A sudden surge of visitors, ten times the normal load."
+      },
+      "server-failure": {
+        "name": "Server failure",
+        "description": "One application server stops working. Does the system survive?"
+      },
+      "database-failure": {
+        "name": "Database failure",
+        "description": "The database becomes unavailable. What still works?"
+      }
+    },
+    "errors": {
+      "unauthorized": "Your session expired. Please sign in again.",
+      "not_found": "We couldn't find this architecture or run.",
+      "cycle": "This design has a loop, and the simulator doesn't support loops yet. Remove the loop in the builder and try again.",
+      "invalid": "The simulation couldn't be run with these settings.",
+      "unavailable": "The simulation service is unavailable. Try again in a moment.",
+      "loadRun": "Could not load that run."
+    },
+    "outcome": {
+      "healthy": "Healthy",
+      "degraded": "Degraded",
+      "failing": "Failing"
+    },
+    "outcomeText": {
+      "healthy": "The system handles this scenario.",
+      "degraded": "The system serves most requests but loses some.",
+      "failing": "The system loses most requests in this scenario."
+    },
+    "status": {
+      "healthy": "Healthy",
+      "saturated": "Near capacity",
+      "overloaded": "Overloaded",
+      "failed": "Failed",
+      "idle": "No traffic",
+      "ignored": "Not simulated"
+    },
+    "result": {
+      "title": "Result",
+      "runInfo": "Scenario “{scenario}” · {rps} requests/s · design version {version}",
+      "technical": "Engine {engine} · run {hash}",
+      "metricsTitle": "Key numbers",
+      "offered": "Incoming requests/s",
+      "successful": "Served requests/s",
+      "failed": "Lost requests/s",
+      "successRate": "Success rate",
+      "dbQueries": "Database queries/s",
+      "cacheHit": "Cache hit rate",
+      "componentsTitle": "What happened to each component",
+      "componentsCaption": "Load and status of each component in this simulation",
+      "colComponent": "Component",
+      "colStatus": "Status",
+      "colUsage": "Usage",
+      "colOffered": "Received/s",
+      "colProcessed": "Handled/s",
+      "colDropped": "Lost/s",
+      "capacity": "capacity {n}/s",
+      "unlimited": "no limit",
+      "bottlenecksTitle": "Bottlenecks",
+      "noBottlenecks": "No bottlenecks found. Nothing is overloaded or failing.",
+      "primary": "Main bottleneck",
+      "recommendationsTitle": "What you could try",
+      "assumptionsTitle": "How this model works",
+      "assumptionsHint": "The simulator is a simplified teaching model, not a real benchmark."
+    },
+    "bottleneck": {
+      "overloaded": "{component} receives {offered}/s but can handle {capacity}/s, so about {lost}/s are lost.",
+      "failed": "{component} has failed, so about {lost}/s of requests are lost.",
+      "near_capacity": "{component} is working at {usage} of its capacity. It still copes, but has little room to grow.",
+      "no_traffic_source": "No client is sending requests, so nothing enters the system."
+    },
+    "cause": {
+      "failed": "the component failed",
+      "capacity": "it reached its capacity",
+      "no_route": "there is no connection to a next step",
+      "no_healthy_backend": "there is no working server behind it",
+      "no_client": "no client is connected"
+    },
+    "recommendation": {
+      "add_client": "Add a browser or mobile app so that requests enter the system.",
+      "add_application_servers": "Add more application servers behind the load balancer to share the work of {component}.",
+      "add_load_balancer_and_servers": "Put a load balancer in front of {component} and add more servers, so the work is shared.",
+      "raise_load_balancer_capacity": "{component} is a limit. Raise its capacity.",
+      "add_cache": "Add a cache in front of {component} so fewer requests reach it.",
+      "reduce_database_load": "{component} is overloaded even with a cache. Raise the cache capacity or reduce the queries that reach the database.",
+      "raise_cache_capacity": "{component} is a limit. Raise its capacity.",
+      "single_point_of_failure": "{component} is a single point of failure. Add a second one so the system survives if it fails.",
+      "failure_absorbed": "The failure was absorbed: other components kept serving requests.",
+      "design_handles_load": "This design handles the scenario. Try a harder one, like a traffic spike."
+    },
+    "assumption": {
+      "steady_state": "Traffic is constant. There is no ramp-up, queueing or passing of time.",
+      "equal_split": "Traffic is split equally among the available destinations.",
+      "one_read_per_request": "Each request needs one database read, unless the cache answers it.",
+      "cache_overload_bypass": "Lookups above a cache's capacity go straight to the database.",
+      "balancer_skips_failed": "A load balancer stops sending traffic to failed servers.",
+      "no_latency_model": "Latency (response time) is not modeled in this version.",
+      "visual_only_ignored": "Message queues and workers are drawn but carry no load yet.",
+      "not_a_benchmark": "The numbers explain concepts. They are not real production performance."
+    },
+    "history": {
+      "title": "Run history",
+      "empty": "No runs yet. Run a simulation to see it here.",
+      "caption": "Simulation runs of this architecture, newest first",
+      "colWhen": "When",
+      "colScenario": "Scenario",
+      "colVersion": "Design",
+      "colResult": "Result",
+      "colView": "Open",
+      "colCompare": "Compare",
+      "view": "View",
+      "version": "v{n}",
+      "compareSelect": "Compare run from {when}",
+      "compareHint": "Select two runs to compare them.",
+      "compareButton": "Compare selected runs",
+      "compareNeedTwo": "Select exactly two runs."
+    },
+    "compare": {
+      "title": "Before and after",
+      "intro": "“Before” is the older run and “after” the newer one.",
+      "caption": "Difference between two runs",
+      "colMetric": "Number",
+      "colBefore": "Before",
+      "colAfter": "After",
+      "colChange": "Change",
+      "successRate": "Success rate",
+      "successful": "Served requests/s",
+      "failed": "Lost requests/s",
+      "dbQueries": "Database queries/s",
+      "better": "better",
+      "worse": "worse",
+      "same": "same",
+      "differentScenario": "These runs used different scenarios, so the numbers are not directly comparable.",
+      "differentLoad": "These runs used different loads, so the numbers are not directly comparable.",
+      "resolved": "No longer a bottleneck: {names}",
+      "introduced": "New bottleneck: {names}",
+      "noChange": "The bottlenecks are the same in both runs.",
+      "close": "Close comparison"
+    },
+    "missionBox": {
+      "title": "Mission goal",
+      "passed": "Done: normal traffic is handled by your design.",
+      "pending": "Run the “Normal traffic” scenario on a complete design, with the normal load or more, and get a healthy result."
+    },
+    "nav": "Simulate"
   }
 }

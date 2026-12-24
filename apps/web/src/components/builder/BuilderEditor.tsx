@@ -135,6 +135,12 @@ export function BuilderEditor({ project, catalog }: { project: ProjectDetail; ca
           <p className="text-sm text-slate-600">{t('version', { n: version })}</p>
         </div>
         <div className="flex items-center gap-3">
+          <Link
+            href={`/builder/${project.id}/simulate`}
+            className="rounded-md border border-brand px-4 py-2 font-semibold text-brand hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          >
+            {t('simulate')}
+          </Link>
           <p role="status" className="text-sm font-medium">
             {saveState === 'saved' && <span className="text-green-800">✓ {t('save.saved')}</span>}
             {saveState === 'unsaved' && <span>● {t('save.unsaved')}</span>}
