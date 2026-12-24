@@ -1,12 +1,23 @@
 """Anthropic Claude adapter for content generation. The only module that imports the vendor SDK.
 
 Uses the Messages API with structured output (`output_config.format` = JSON Schema). Written against
-`anthropic==0.125.0`; it has been exercised with fakes only (no live call), so re-check it against the
+`anthropic==0.125.0`; first live call (claude-haiku-5-5) found the `oneOf` rejection handled by `provider_schema`; re-check it against the
 current documentation when changing the SDK version or model."""
 from typing import Optional
 
 from app.core.config import settings
 from app.modules.ai.providers.content_base import ContentProviderError, GenerationRequest, GenerationResult
+
+
+def provider_schema(schema):
+    """Structured output accepts `anyOf` but rejects `oneOf` (verified live: 400 "Schema type 'oneOf' is not
+    supported"). The content blocks are told apart by a `type` const, so the variants are mutually exclusive and
+    `anyOf` is equivalent here. The canonical schema is untouched; the response is still validated by Pydantic."""
+    if isinstance(schema, dict):
+        return {("anyOf" if k == "oneOf" else k): provider_schema(v) for k, v in schema.items()}
+    if isinstance(schema, list):
+        return [provider_schema(v) for v in schema]
+    return schema
 
 
 class AnthropicContentProvider:
@@ -35,7 +46,7 @@ class AnthropicContentProvider:
                 max_tokens=request.max_tokens,
                 system=request.system,
                 messages=[{"role": "user", "content": request.user}],
-                output_config={"format": {"type": "json_schema", "schema": request.schema}},
+                output_config={"format": {"type": "json_schema", "schema": provider_schema(request.schema)}},
                 timeout=request.timeout_seconds,
             )
         except anthropic.RateLimitError:

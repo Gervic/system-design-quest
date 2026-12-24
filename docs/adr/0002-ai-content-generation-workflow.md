@@ -1,6 +1,6 @@
 # ADR 0002 — AI content generation: draft → review → publish
 
-Status: accepted (live Anthropic call not yet verified)
+Status: accepted (verified live with claude-haiku-5-5)
 
 ## Context
 Anthropic Claude is the approved provider for content generation only (`CLAUDE.md` 7.5). Model output is untrusted,
@@ -29,7 +29,9 @@ generated content must stay a draft until validated and approved, and CI must ne
 
 ## Consequences
 - Nothing generated reaches learners without an explicit approve and publish by an admin.
-- The adapter was written against the installed SDK's types and exercised with fakes only. A first real generation
-  must be checked by hand (schema acceptance by the API, quality of output) before relying on it.
+- The first live generation (`claude-haiku-5-5`, pt-BR, beginner) found that structured output rejects `oneOf`
+  (HTTP 400). The adapter now sends an `anyOf` copy of the schema (`provider_schema`); the canonical schema and the
+  Pydantic validation are unchanged. The resulting draft passed validation with no issues (about 2.3k input and
+  1.5k output tokens). Other models and languages have not been checked.
 - `LessonContent` has no references field, so sources are published as a closing "Sources" block.
 - Editors share one draft queue; there is no per-editor ownership beyond the rate limit.

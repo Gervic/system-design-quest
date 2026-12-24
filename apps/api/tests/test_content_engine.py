@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.core.models import ContentDraft, ContentVersion, Lesson, User
 from app.modules.ai.content import prompt_builder, service, validator
 from app.modules.ai.content.schemas import GeneratedLesson, GenerationInput
-from app.modules.ai.providers.anthropic_provider import AnthropicContentProvider
+from app.modules.ai.providers.anthropic_provider import AnthropicContentProvider, provider_schema
 from app.modules.ai.providers.content_base import ContentProviderError, GenerationRequest
 from app.modules.ai.providers.fake_content import BEHAVIORS, FakeContentProvider
 from tests.conftest import make_user
@@ -457,3 +457,12 @@ def test_publish_rechecks_the_content_even_if_the_stored_draft_was_tampered_with
 def test_the_fake_provider_covers_every_declared_behavior():
     assert {"valid", "refusal", "flaky", "malformed_json"} <= set(BEHAVIORS)
     assert settings.CONTENT_PROVIDER in ("anthropic", "fake")
+
+
+def test_provider_schema_replaces_unsupported_oneof_without_touching_the_canonical_schema():
+    canonical = prompt_builder.generation_schema()
+    assert "oneOf" in json.dumps(canonical)  # the live API rejects this keyword
+    sent = provider_schema(canonical)
+    assert "oneOf" not in json.dumps(sent)
+    assert "anyOf" in json.dumps(sent)
+    assert "oneOf" in json.dumps(canonical)  # not mutated
