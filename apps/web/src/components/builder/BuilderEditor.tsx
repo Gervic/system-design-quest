@@ -188,6 +188,7 @@ export function BuilderEditor({ project, catalog }: { project: ProjectDetail; ca
           onConfig={(id, name, value: ConfigValue) => setGraph((g) => setConfig(g, id, name, value))}
           onConnect={onConnect}
           onDelete={(id) => onDeleteNodes([id])}
+          onDisconnect={(id) => setGraph((g) => removeEdges(g, [id]))}
         />
       </div>
 

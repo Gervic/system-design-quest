@@ -27,7 +27,7 @@ describe('Palette', () => {
 });
 
 describe('PropertiesPanel', () => {
-  const base = { graph: withDb, catalog, onConfig: vi.fn(), onConnect: vi.fn(), onDelete: vi.fn() };
+  const base = { graph: withDb, catalog, onConfig: vi.fn(), onConnect: vi.fn(), onDelete: vi.fn(), onDisconnect: vi.fn() };
 
   it('asks the learner to select a component when nothing is selected', () => {
     renderWithIntl(<PropertiesPanel {...base} node={null} />);
@@ -69,6 +69,20 @@ describe('PropertiesPanel', () => {
     await userEvent.selectOptions(select, 'sql_database_1');
     await userEvent.click(screen.getByRole('button', { name: 'Add connection' }));
     expect(onConnect).toHaveBeenCalledWith('api_server_1', 'sql_database_1');
+  });
+
+  it('lists the connections of the component and removes one without the mouse', async () => {
+    const onDisconnect = vi.fn();
+    const edge = withDb.edges[0];
+    renderWithIntl(<PropertiesPanel {...base} onDisconnect={onDisconnect} node={withDb.nodes.find((n) => n.id === edge.source)!} />);
+    expect(screen.getByRole('heading', { name: 'Connections of this component' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Remove the connection Browser \(browser_1\) → API Server \(api_server_1\)$/ }));
+    expect(onDisconnect).toHaveBeenCalledWith(edge.id);
+  });
+
+  it('shows no connections section for a component without connections', () => {
+    renderWithIntl(<PropertiesPanel {...base} node={withDb.nodes[2]} />);
+    expect(screen.queryByRole('heading', { name: 'Connections of this component' })).not.toBeInTheDocument();
   });
 
   it('explains when nothing can be connected and lets the learner remove the component', async () => {

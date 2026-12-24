@@ -7,7 +7,13 @@ import { getScenarios, listRuns } from '@/lib/api/simulation';
 
 export const dynamic = 'force-dynamic';
 
-export default async function SimulatePage({ params: { locale, id } }: { params: { locale: string; id: string } }) {
+export default async function SimulatePage({
+  params: { locale, id },
+  searchParams,
+}: {
+  params: { locale: string; id: string };
+  searchParams: { scenario?: string };
+}) {
   setRequestLocale(locale);
   const [project, scenarios, history, t] = await Promise.all([
     getProject(id, locale),
@@ -27,7 +33,7 @@ export default async function SimulatePage({ params: { locale, id } }: { params:
         <p className="mt-2 rounded-md bg-indigo-50 p-3 text-sm">{t('forVersion', { n: project.version_number, title: project.title })}</p>
         <p className="mt-2 text-sm text-slate-700">{t('unsavedNote')}</p>
       </div>
-      <SimulationWorkspace architectureId={id} scenarios={scenarios} history={history} />
+      <SimulationWorkspace architectureId={id} scenarios={scenarios} history={history} initialScenario={searchParams.scenario} />
       <MentorPanel architectureId={project.id} missionId={project.mission_id} />
     </div>
   );

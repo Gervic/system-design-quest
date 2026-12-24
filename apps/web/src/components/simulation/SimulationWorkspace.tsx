@@ -23,15 +23,20 @@ export function SimulationWorkspace({
   architectureId,
   scenarios,
   history,
+  initialScenario,
 }: {
   architectureId: string;
   scenarios: Scenario[];
   history: RunSummary[];
+  /** Optional scenario to preselect (e.g. the one a mission asks for). Ignored when unknown. */
+  initialScenario?: string;
 }) {
   const t = useTranslations('simulation');
   const locale = useLocale();
   const router = useRouter();
-  const [slug, setSlug] = useState(scenarios[0]?.slug ?? '');
+  const [slug, setSlug] = useState(
+    scenarios.find((s) => s.slug === initialScenario)?.slug ?? scenarios[0]?.slug ?? '',
+  );
   const [load, setLoad] = useState('');
   const [loadError, setLoadError] = useState(false);
   const [running, setRunning] = useState(false);

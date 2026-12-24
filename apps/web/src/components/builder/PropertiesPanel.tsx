@@ -12,6 +12,8 @@ type Props = {
   onConfig: (nodeId: string, name: string, value: ConfigValue) => void;
   onConnect: (source: string, target: string) => void;
   onDelete: (nodeId: string) => void;
+  /** Removes one connection (the keyboard alternative to selecting an edge on the canvas). */
+  onDisconnect: (edgeId: string) => void;
 };
 
 const unitKey = (unit: string) => unit.toLowerCase().replace(/[^a-z]+/g, '_');
@@ -66,7 +68,7 @@ function ConfigField({ id, spec, value, onChange }: { id: string; spec: ConfigFi
   );
 }
 
-export function PropertiesPanel({ graph, catalog, node, onConfig, onConnect, onDelete }: Props) {
+export function PropertiesPanel({ graph, catalog, node, onConfig, onConnect, onDelete, onDisconnect }: Props) {
   const t = useTranslations('builder');
   const tc = useTranslations('builder.components');
   const [target, setTarget] = useState('');
@@ -83,6 +85,12 @@ export function PropertiesPanel({ graph, catalog, node, onConfig, onConnect, onD
   }
   const spec = catalog.find((c) => c.type === node.type);
   const targets = validTargets(graph, catalog, node.id);
+  const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
+  const label = (id: string) => {
+    const n = nodeById.get(id);
+    return n ? `${tc(`${n.type}.name`)} (${n.id})` : id;
+  };
+  const connections = graph.edges.filter((e) => e.source === node.id || e.target === node.id);
 
   return (
     // Re-mounting per node resets the draft inputs and the connect selector.
@@ -137,6 +145,27 @@ export function PropertiesPanel({ graph, catalog, node, onConfig, onConnect, onD
           </>
         )}
       </div>
+
+      {connections.length > 0 && (
+        <div className="space-y-2 border-t border-slate-200 pt-3">
+          <h3 className="text-sm font-medium">{t('properties.connections')}</h3>
+          <ul className="space-y-2">
+            {connections.map((e) => (
+              <li key={e.id} className="flex items-center justify-between gap-2 text-sm">
+                <span>{t('text.connects', { source: label(e.source), target: label(e.target) })}</span>
+                <button
+                  type="button"
+                  onClick={() => onDisconnect(e.id)}
+                  aria-label={t('properties.removeConnection', { source: label(e.source), target: label(e.target) })}
+                  className="rounded-md border border-slate-400 px-2 py-1 font-medium hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  {t('properties.remove')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <button
         type="button"

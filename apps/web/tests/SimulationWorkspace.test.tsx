@@ -42,6 +42,16 @@ describe('SimulationWorkspace', () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it('preselects the requested scenario and ignores unknown ones', () => {
+    const { unmount } = renderWithIntl(
+      <SimulationWorkspace architectureId="arch-1" scenarios={scenarios} history={[]} initialScenario="traffic-spike" />,
+    );
+    expect(screen.getByRole('radio', { name: /Traffic spike/ })).toBeChecked();
+    unmount();
+    renderWithIntl(<SimulationWorkspace architectureId="arch-1" scenarios={scenarios} history={[]} initialScenario="nope" />);
+    expect(screen.getByRole('radio', { name: /Normal traffic/ })).toBeChecked();
+  });
+
   it('rejects an invalid load without calling the API', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

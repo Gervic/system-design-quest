@@ -7,6 +7,12 @@ import { getMission, getMissions } from '@/lib/api/gamification';
 
 export const dynamic = 'force-dynamic';
 
+// Display hint only: preselects the scenario a mission asks for. The server decides what counts.
+const MISSION_SCENARIO: Record<string, string> = {
+  'build-first-app': 'steady-traffic',
+  'handle-traffic': 'growing-traffic',
+};
+
 export default async function MissionPage({ params: { locale, id } }: { params: { locale: string; id: string } }) {
   setRequestLocale(locale);
   const [mission, all, t, tb, projects] = await Promise.all([
@@ -28,8 +34,12 @@ export default async function MissionPage({ params: { locale, id } }: { params: 
       const name = t.has(`items.${value}.title`) ? t(`items.${value}.title`) : (slugToTitle.get(value) ?? value);
       return t('requirement.prerequisite_mission', { value: name });
     }
-    if (type === 'build_architecture') return t('requirement.build_architecture');
-    if (type === 'simulation_passed') return t('requirement.simulation_passed');
+    if (type === 'build_architecture') {
+      return t.has(`requirement.build_architecture_${value}`) ? t(`requirement.build_architecture_${value}`) : t('requirement.build_architecture');
+    }
+    if (type === 'simulation_passed') {
+      return t.has(`requirement.simulation_passed_${value}`) ? t(`requirement.simulation_passed_${value}`) : t('requirement.simulation_passed');
+    }
     if (type === 'min_xp') return t('requirement.min_xp', { value });
     return t('requirement.unknown');
   };
@@ -85,7 +95,7 @@ export default async function MissionPage({ params: { locale, id } }: { params: 
         {needsSimulation && existingProject && !simulationMet && mission.status !== 'coming_soon' && (
           <div className="pt-1">
             <Link
-              href={`/builder/${existingProject.id}/simulate`}
+              href={`/builder/${existingProject.id}/simulate${MISSION_SCENARIO[slug] ? `?scenario=${MISSION_SCENARIO[slug]}` : ''}`}
               className="inline-block rounded-md border border-brand px-4 py-2 font-semibold text-brand hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               {tb('simulate')}

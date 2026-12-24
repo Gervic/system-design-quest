@@ -22,8 +22,8 @@ independent of LLMs, explicit about its simplifications and never presented as a
   sorted-id order. Failures are picked deterministically (the first `count` components of the given types, ordered by
   id). Numbers are rounded to 3 decimals. A SHA-256 `input_hash` covers the normalized architecture, the scenario and
   `ENGINE_VERSION`.
-- **Scenarios** are versioned in code (`scenarios.py`) and mirrored in the `scenarios` table: normal traffic, traffic
-  spike (10x), server failure and database failure. A run stores the architecture version, the scenario parameters it
+- **Scenarios** are versioned in code (`scenarios.py`) and mirrored in the `scenarios` table: normal traffic, growing
+  traffic (5x, 1,500 requests per second), traffic spike (10x), server failure and database failure. A run stores the architecture version, the scenario parameters it
   used, the engine version, the input hash and the result, so later edits to a scenario never change a past run. The
   learner can override the load (1 to 100,000 requests per second).
 - **Explainability:** every result lists its assumptions (`steady_state`, `equal_split`, `one_read_per_request`,
@@ -33,7 +33,8 @@ independent of LLMs, explicit about its simplifications and never presented as a
   above 1.0).
 - **Unsupported input:** a graph with a cycle is rejected with `cycle_not_supported` instead of guessing.
 - **Mission use:** a mission requirement can ask for a healthy run of a given scenario at a minimum load on a design
-  that satisfies the mission's rules. The check runs on the server; the AI Mentor can only read these results.
+  that satisfies the mission's rules. Each mission names its scenario (`MISSION_SCENARIOS`: Mission 2 uses normal
+  traffic, Mission 3 uses growing traffic), and a run of another scenario does not count. The check runs on the server; the AI Mentor can only read these results.
 - Runs per project are capped at the 50 most recent.
 
 ## Alternatives considered

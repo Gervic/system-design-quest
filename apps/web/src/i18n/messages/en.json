@@ -164,7 +164,9 @@
       "min_xp": "Reach {value} XP",
       "unknown": "Meet a requirement that is not available yet",
       "build_architecture": "Build an architecture with a client, a server and a database",
-      "simulation_passed": "Run a simulation of normal traffic on your design and get a healthy result"
+      "simulation_passed": "Run a simulation of normal traffic on your design and get a healthy result",
+      "build_architecture_handle-traffic": "Build an architecture where a load balancer shares the traffic between at least two servers that use one database",
+      "simulation_passed_handle-traffic": "Run the “Growing traffic” simulation on your design and get a healthy result"
     },
     "met": "Done",
     "notMet": "Not done yet",
@@ -191,7 +193,7 @@
       "handle-traffic": {
         "title": "Handle the Traffic",
         "description": "Support user growth with scaling and load balancing.",
-        "story": "The app went viral and the server is struggling. Help Nexora handle many more users."
+        "story": "The app went viral and the server is struggling. Add a load balancer and more servers so that Nexora can serve everyone. The database in the starter design is already big enough: the servers are the problem."
       },
       "make-it-faster": {
         "title": "Make It Faster",
@@ -206,7 +208,9 @@
     },
     "lessons": {
       "client-server-database": "Client, Server and Database",
-      "how-http-works": "How a web request works (HTTP)"
+      "how-http-works": "How a web request works (HTTP)",
+      "scaling-up-and-out": "When more people arrive: scaling",
+      "load-balancer-basics": "Load balancers: sharing the work"
     },
     "goToBuilder": "Open the builder"
   },
@@ -296,7 +300,10 @@
       "noTargets": "No other component can receive a connection from this one.",
       "delete": "Remove component",
       "noConfig": "This component has no settings.",
-      "reset": "Selected: {name}"
+      "reset": "Selected: {name}",
+      "connections": "Connections of this component",
+      "remove": "Remove",
+      "removeConnection": "Remove the connection {source} → {target}"
     },
     "connectionRejected": {
       "not_allowed": "{source} cannot connect to {target}.",
@@ -317,7 +324,11 @@
       "has_client": "Add a client (a browser or a mobile app).",
       "has_application_server": "Add a server that runs your application (API Server or Server).",
       "has_database": "Add a database to store data.",
-      "client_reaches_database_through_server": "Connect them in order: client → server → database."
+      "client_reaches_database_through_server": "Connect them in order: client → server → database.",
+      "has_load_balancer": "Add a load balancer to share the traffic.",
+      "has_two_application_servers": "Have at least two servers that run your application.",
+      "balancer_feeds_two_servers": "Connect the load balancer to at least two of those servers.",
+      "client_reaches_database_through_balancer": "Connect them in order: client → load balancer → server → database."
     },
     "save": {
       "save": "Save",
@@ -442,6 +453,10 @@
       "steady-traffic": {
         "name": "Normal traffic",
         "description": "A typical day: steady traffic and everything works."
+      },
+      "growing-traffic": {
+        "name": "Growing traffic",
+        "description": "The app became popular: five times more visitors than usual."
       },
       "traffic-spike": {
         "name": "Traffic spike",

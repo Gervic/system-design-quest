@@ -98,3 +98,21 @@ describe('describeGraph', () => {
     expect(d.connections.map((c) => [c.source.type, c.target.type])).toEqual([['browser', 'api_server']]);
   });
 });
+
+describe('guided start for Mission 3', () => {
+  const g = GUIDED_START['handle-traffic'];
+
+  it('starts with one server and a database that is already sized for the traffic', () => {
+    const byId = Object.fromEntries(g.nodes.map((n) => [n.id, n]));
+    expect(g.nodes.map((n) => n.type).sort()).toEqual(['api_server', 'browser', 'sql_database']);
+    expect(byId.sql_database_1.config.capacity_qps).toBe(5000);
+    expect(g.edges.map((e) => `${e.source}>${e.target}`)).toEqual(['browser_1>api_server_1', 'api_server_1>sql_database_1']);
+  });
+
+  it('has unique ids and only references existing nodes', () => {
+    const ids = new Set(g.nodes.map((n) => n.id));
+    expect(ids.size).toBe(g.nodes.length);
+    expect(new Set(g.edges.map((e) => e.id)).size).toBe(g.edges.length);
+    for (const e of g.edges) expect([ids.has(e.source), ids.has(e.target)]).toEqual([true, true]);
+  });
+});

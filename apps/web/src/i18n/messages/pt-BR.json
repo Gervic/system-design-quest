@@ -164,7 +164,9 @@
       "min_xp": "Alcançar {value} XP",
       "unknown": "Cumprir um requisito que ainda não está disponível",
       "build_architecture": "Construir uma arquitetura com cliente, servidor e banco de dados",
-      "simulation_passed": "Execute uma simulação de tráfego normal no seu desenho e obtenha um resultado saudável"
+      "simulation_passed": "Execute uma simulação de tráfego normal no seu desenho e obtenha um resultado saudável",
+      "build_architecture_handle-traffic": "Monte uma arquitetura em que um balanceador de carga divide o tráfego entre pelo menos dois servidores que usam um mesmo banco de dados",
+      "simulation_passed_handle-traffic": "Execute a simulação “Tráfego crescente” no seu desenho e obtenha um resultado saudável"
     },
     "met": "Feito",
     "notMet": "Ainda não feito",
@@ -191,7 +193,7 @@
       "handle-traffic": {
         "title": "Aguente o Tráfego",
         "description": "Suporte o crescimento de usuários com escalabilidade e balanceamento de carga.",
-        "story": "O app viralizou e o servidor está sofrendo. Ajude a Nexora a atender muito mais usuários."
+        "story": "O app viralizou e o servidor está sofrendo. Adicione um balanceador de carga e mais servidores para que a Nexora atenda todo mundo. O banco de dados do desenho inicial já é grande o bastante: o problema são os servidores."
       },
       "make-it-faster": {
         "title": "Deixe Mais Rápido",
@@ -206,7 +208,9 @@
     },
     "lessons": {
       "client-server-database": "Cliente, Servidor e Banco de Dados",
-      "how-http-works": "Como funciona uma requisição web (HTTP)"
+      "how-http-works": "Como funciona uma requisição web (HTTP)",
+      "scaling-up-and-out": "Quando chegam mais pessoas: escalabilidade",
+      "load-balancer-basics": "Balanceadores de carga: dividindo o trabalho"
     },
     "goToBuilder": "Abrir o builder"
   },
@@ -296,7 +300,10 @@
       "noTargets": "Nenhum outro componente pode receber conexão deste.",
       "delete": "Remover componente",
       "noConfig": "Este componente não tem configurações.",
-      "reset": "Selecionado: {name}"
+      "reset": "Selecionado: {name}",
+      "connections": "Conexões deste componente",
+      "remove": "Remover",
+      "removeConnection": "Remover a conexão {source} → {target}"
     },
     "connectionRejected": {
       "not_allowed": "{source} não pode se conectar a {target}.",
@@ -317,7 +324,11 @@
       "has_client": "Adicione um cliente (um navegador ou um app de celular).",
       "has_application_server": "Adicione um servidor que executa sua aplicação (API Server ou Servidor).",
       "has_database": "Adicione um banco de dados para guardar os dados.",
-      "client_reaches_database_through_server": "Conecte-os na ordem: cliente → servidor → banco de dados."
+      "client_reaches_database_through_server": "Conecte-os na ordem: cliente → servidor → banco de dados.",
+      "has_load_balancer": "Adicione um balanceador de carga para dividir o tráfego.",
+      "has_two_application_servers": "Tenha pelo menos dois servidores que executam a sua aplicação.",
+      "balancer_feeds_two_servers": "Conecte o balanceador de carga a pelo menos dois desses servidores.",
+      "client_reaches_database_through_balancer": "Conecte na ordem: cliente → balanceador de carga → servidor → banco de dados."
     },
     "save": {
       "save": "Salvar",
@@ -442,6 +453,10 @@
       "steady-traffic": {
         "name": "Tráfego normal",
         "description": "Um dia típico: tráfego constante e tudo funcionando."
+      },
+      "growing-traffic": {
+        "name": "Tráfego crescente",
+        "description": "O app ficou popular: cinco vezes mais visitantes do que o normal."
       },
       "traffic-spike": {
         "name": "Pico de tráfego",
