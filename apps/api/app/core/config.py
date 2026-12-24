@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "System Design Quest"
     
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
+
     # Auth
     SECRET_KEY: str = os.getenv("SECRET_KEY", "dev-secret-key-change-in-production")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
@@ -28,3 +30,6 @@ class Settings(BaseSettings):
         case_sensitive = True
 
 settings = Settings()
+
+if settings.ENVIRONMENT == "production" and settings.SECRET_KEY == "dev-secret-key-change-in-production":
+    raise RuntimeError("SECRET_KEY must be set to a secure value in production")

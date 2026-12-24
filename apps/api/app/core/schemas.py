@@ -1,5 +1,5 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, EmailStr, Field
+from typing import Literal, Optional, List, Dict, Any
 from datetime import datetime
 
 # User Schemas
@@ -19,6 +19,14 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=72)
+    username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
+    display_name: Optional[str] = Field(default=None, max_length=255)
+    language: Literal["en", "pt-BR"] = "en"
+    initial_knowledge_level: Literal["beginner", "intermediate", "advanced"] = "beginner"
 
 # Profile Schemas
 class ProfileCreate(BaseModel):
@@ -153,6 +161,9 @@ class LessonProgressResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class MeResponse(UserResponse):
+    profile: Optional[ProfileResponse] = None
 
 # Token Schema
 class Token(BaseModel):
