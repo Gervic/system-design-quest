@@ -143,7 +143,7 @@ PostgreSQL 16 (upgrade, drift check, downgrade), frontend checks and the end-to-
 
 - **[Plan.md](./Plan.md)** — complete PRD with requirements and roadmap
 - **[CLAUDE.md](./CLAUDE.md)** — engineering guidelines and module boundaries
-- **[docs/adr](./docs/adr)** — architecture decisions: AI Mentor provider neutrality, AI content workflow
+- **[docs/adr](./docs/adr)** — architecture decisions: AI Mentor, AI content workflow, authentication, architecture graph contract, simulation model
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** — how to contribute
 
 ## 🤝 Contributing
