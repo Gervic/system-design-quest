@@ -170,7 +170,8 @@
       "build_architecture_make-it-faster": "Build an architecture where a server asks a cache first and the database only for what the cache does not have",
       "simulation_passed_make-it-faster": "Run the “Popular pages” simulation on your design and get a healthy result",
       "build_architecture_never-go-down": "Build an architecture with a load balancer in front of redundant servers that share one database",
-      "simulation_passed_never-go-down": "Run the “Peak traffic with a server down” simulation on your design and get a healthy result"
+      "simulation_passed_never-go-down": "Run the “Peak traffic with a server down” simulation on your design and get a healthy result",
+      "build_architecture_how-internet-works": "Draw the route of a request: a client reaches a server through the internet and DNS"
     },
     "met": "Done",
     "notMet": "Not done yet",
@@ -187,7 +188,7 @@
       "how-internet-works": {
         "title": "How the Internet Works",
         "description": "Connect two computers over the internet.",
-        "story": "Nexora Technologies just opened its first office. Before anything else, two computers need to talk to each other."
+        "story": "Nexora Technologies just opened its first office. Before anything else, two computers need to talk to each other: learn how a request finds its way, and draw the route it takes."
       },
       "build-first-app": {
         "title": "Build Your First App",
@@ -218,7 +219,9 @@
       "latency-and-bottlenecks": "Why is it slow? Latency and bottlenecks",
       "caching-basics": "Caching: answering faster with a shortcut",
       "redundancy-and-failover": "When something breaks: redundancy and failover",
-      "availability-and-spare-capacity": "Staying up: availability and spare capacity"
+      "availability-and-spare-capacity": "Staying up: availability and spare capacity",
+      "what-is-the-internet": "What is the internet?",
+      "ip-addresses-and-dns": "Addresses and names: IP and DNS"
     },
     "goToBuilder": "Open the builder"
   },
@@ -338,7 +341,10 @@
       "balancer_feeds_two_servers": "Connect the load balancer to at least two of those servers.",
       "client_reaches_database_through_balancer": "Connect them in order: client → load balancer → server → database.",
       "has_cache": "Add a cache to keep popular answers close to the application.",
-      "server_uses_cache_and_database": "Connect a server to both the cache and the database."
+      "server_uses_cache_and_database": "Connect a server to both the cache and the database.",
+      "has_internet": "Add the internet between the client and the server.",
+      "has_dns": "Add DNS, the phone book that finds the server's address.",
+      "client_reaches_server_through_internet_and_dns": "Connect them in order: client → internet → DNS → server."
     },
     "save": {
       "save": "Save",

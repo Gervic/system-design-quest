@@ -153,3 +153,13 @@ describe('guided start for Mission 5', () => {
     for (const e of g.edges) expect([ids.has(e.source), ids.has(e.target)]).toEqual([true, true]);
   });
 });
+
+describe('guided start for Mission 1', () => {
+  const g = GUIDED_START['how-internet-works'];
+
+  it('starts with an unconnected client and server, to be joined through the internet and DNS', () => {
+    expect(g.nodes.map((n) => n.type).sort()).toEqual(['browser', 'server']);
+    expect(g.edges).toEqual([]);
+    expect(new Set(g.nodes.map((n) => n.id)).size).toBe(g.nodes.length);
+  });
+});

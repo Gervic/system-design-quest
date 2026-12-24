@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { completeLesson, LESSONS, newUser, registerInEnglish, xpOnDashboard } from './helpers';
+import { completeInternetMission, completeLesson, LESSONS, newUser, registerInEnglish, xpOnDashboard } from './helpers';
 
 /**
  * Critical learner journey (CLAUDE.md 11.3): register -> locale -> lessons + quizzes -> build an
@@ -11,9 +11,15 @@ test('a new learner completes the first mission and earns XP exactly once', asyn
   await registerInEnglish(page, newUser('e2e'));
   expect(await xpOnDashboard(page)).toBe(0);
 
-  // 3-4. Lessons and their quizzes.
+  // Missions are played in order: Mission 2 is locked until Mission 1 is done.
+  await page.goto('/en/missions');
+  await page.getByRole('link', { name: /Build Your First App/ }).click();
+  await expect(page.getByText('Locked ·')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Complete mission' })).toBeDisabled();
+  await completeInternetMission(page);
+
+  // 3-4. The lesson of this mission and its quiz.
   await completeLesson(page, LESSONS.clientServerDatabase.title, LESSONS.clientServerDatabase.answers);
-  await completeLesson(page, LESSONS.http.title, LESSONS.http.answers);
   const xpAfterLessons = await xpOnDashboard(page);
   expect(xpAfterLessons).toBeGreaterThan(0);
 

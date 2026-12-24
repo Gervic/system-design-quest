@@ -5,6 +5,16 @@ import type { ArchitectureGraph } from './types';
  * completes it. Keyed by mission slug.
  */
 export const GUIDED_START: Record<string, ArchitectureGraph> = {
+  // Mission 1: a client and a server with nothing between them. The learner adds the internet and DNS
+  // and draws the route a request takes.
+  'how-internet-works': {
+    schema_version: '1.0',
+    nodes: [
+      { id: 'browser_1', type: 'browser', position: { x: 40, y: 100 }, config: {} },
+      { id: 'server_1', type: 'server', position: { x: 600, y: 100 }, config: { capacity_rps: 1000 } },
+    ],
+    edges: [],
+  },
   // Mission 5: a balanced app with two servers. It looks fine until one server fails and the other
   // cannot take the whole load: the learner finds out how much spare capacity redundancy needs.
   'never-go-down': {

@@ -106,6 +106,22 @@ export const LESSONS = {
       'Adding a second server is always enough to survive the failure of one server.': 'False',
     },
   },
+  internet: {
+    title: 'What is the internet?',
+    answers: {
+      'What is the internet?': 'A worldwide network of connected networks',
+      'What is a packet?': 'A small piece of a message',
+      'The web and the internet are exactly the same thing.': 'False',
+    },
+  },
+  dns: {
+    title: 'Addresses and names: IP and DNS',
+    answers: {
+      'What does DNS do?': 'Turns a domain name into an IP address',
+      'What is an IP address?': 'A number that identifies a computer on a network',
+      'The browser contacts the server first and asks DNS only afterwards.': 'False',
+    },
+  },
 } as const;
 
 export async function openMission(page: Page, title: string) {
@@ -130,10 +146,32 @@ export async function saveDesign(page: Page) {
   await expect(page.getByText('All changes saved')).toBeVisible();
 }
 
-/** Mission 2 end to end: both lessons, the client-server-database design and a healthy simulation. */
-export async function completeFirstMission(page: Page) {
-  await completeLesson(page, LESSONS.clientServerDatabase.title, LESSONS.clientServerDatabase.answers);
+/** Mission 1 end to end: three lessons and the route client -> internet -> DNS -> server. No simulation. */
+export async function completeInternetMission(page: Page) {
+  await completeLesson(page, LESSONS.internet.title, LESSONS.internet.answers);
+  await completeLesson(page, LESSONS.dns.title, LESSONS.dns.answers);
   await completeLesson(page, LESSONS.http.title, LESSONS.http.answers);
+  await openMission(page, 'How the Internet Works');
+  await page.getByRole('button', { name: 'Build your architecture' }).click();
+  await expect(page).toHaveURL(/\/en\/builder\/[\w-]+/);
+  await page.getByRole('button', { name: 'Add Internet' }).click();
+  await page.getByRole('button', { name: 'Add DNS' }).click();
+  await selectNode(page, 'browser_1');
+  await connect(page, 'internet_1');
+  await selectNode(page, 'internet_1');
+  await connect(page, 'dns_1');
+  await selectNode(page, 'dns_1');
+  await connect(page, 'server_1');
+  await saveDesign(page);
+  await openMission(page, 'How the Internet Works');
+  await page.getByRole('button', { name: 'Complete mission' }).click();
+  await expect(page.getByText(/Mission completed! You earned \d+ XP\./)).toBeVisible();
+}
+
+/** Missions 1 and 2 end to end (missions are played in order): the second one needs a healthy simulation. */
+export async function completeFirstMission(page: Page) {
+  await completeInternetMission(page);
+  await completeLesson(page, LESSONS.clientServerDatabase.title, LESSONS.clientServerDatabase.answers);
   await openMission(page, 'Build Your First App');
   await page.getByRole('button', { name: 'Build your architecture' }).click();
   await expect(page).toHaveURL(/\/en\/builder\/[\w-]+/);

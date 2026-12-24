@@ -49,12 +49,15 @@ engineering rules and module boundaries.
   is an `httpOnly` cookie set by the Next.js server; the browser never sees the API token.
 - **Learning Engine** — localized lessons with server-graded quizzes.
 - **Gamification** — XP granted only by the backend, once per event (retry-safe), career levels and achievements.
-- **Missions** — the five Tech Foundations missions are defined. Missions 2 (“Build Your First App”), 3
-  (“Handle the Traffic”), 4 (“Make It Faster”) and 5 (“Never Go Down”) are fully playable: each needs its lessons, a design that meets the
-  mission's requirements and a healthy simulation of the mission's scenario. Mission 3 asks the learner to scale out
-  (a load balancer in front of at least two servers sharing one database); Mission 4 to find the database
-  bottleneck and put a cache in front of it; Mission 5 to keep the app running when a server fails, which needs spare
-  capacity in the remaining servers.
+- **Missions** — all five Tech Foundations missions are playable, in order: each one unlocks when the previous one is
+  completed. Each needs its lessons and a design that meets
+  the mission's requirements; missions 2 to 5 also need a healthy simulation of the mission's scenario.
+  1. “How the Internet Works”: three lessons, then draw the route of a request (client → internet → DNS → server).
+     It has no simulation step.
+  2. “Build Your First App”: client, server and database.
+  3. “Handle the Traffic”: scale out with a load balancer in front of at least two servers.
+  4. “Make It Faster”: find the database bottleneck and put a cache in front of it.
+  5. “Never Go Down”: keep the app running when a server fails, which needs spare capacity in the remaining servers.
 - **Architecture Builder** — React Flow canvas over a versioned, library-independent graph contract, with
   backend validation, versioned saves and a text alternative to the diagram.
 - **Simulation Engine** — deterministic, LLM-free steady-state model with seven scenarios (normal traffic,
@@ -66,7 +69,6 @@ engineering rules and module boundaries.
 
 ### Known limitations
 
-- Only Missions 2 to 5 are playable. Mission 1 (“How the Internet Works”) is listed but shows as “coming soon”.
 - Failover is modelled only at the load balancer: the simulator does not yet route around a failed load balancer or
   database (no replicas), so those stay single points of failure.
 - The simulator counts requests, not time: it finds bottlenecks but does not measure latency (the lessons say so).

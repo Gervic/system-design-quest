@@ -170,7 +170,8 @@
       "build_architecture_make-it-faster": "Monte uma arquitetura em que um servidor consulta primeiro um cache e o banco de dados só para o que o cache não tem",
       "simulation_passed_make-it-faster": "Execute a simulação “Páginas populares” no seu desenho e obtenha um resultado saudável",
       "build_architecture_never-go-down": "Monte uma arquitetura com um balanceador de carga na frente de servidores redundantes que compartilham um banco de dados",
-      "simulation_passed_never-go-down": "Execute a simulação “Pico de tráfego com um servidor fora do ar” no seu desenho e obtenha um resultado saudável"
+      "simulation_passed_never-go-down": "Execute a simulação “Pico de tráfego com um servidor fora do ar” no seu desenho e obtenha um resultado saudável",
+      "build_architecture_how-internet-works": "Desenhe o caminho de uma requisição: um cliente chega a um servidor pela internet e pelo DNS"
     },
     "met": "Feito",
     "notMet": "Ainda não feito",
@@ -187,7 +188,7 @@
       "how-internet-works": {
         "title": "Como a Internet Funciona",
         "description": "Conecte dois computadores pela internet.",
-        "story": "A Nexora Technologies acabou de abrir seu primeiro escritório. Antes de tudo, dois computadores precisam conversar entre si."
+        "story": "A Nexora Technologies acabou de abrir o primeiro escritório. Antes de tudo, dois computadores precisam conversar: entenda como uma requisição encontra o caminho e desenhe a rota que ela faz."
       },
       "build-first-app": {
         "title": "Construa Seu Primeiro App",
@@ -218,7 +219,9 @@
       "latency-and-bottlenecks": "Por que está lento? Latência e gargalos",
       "caching-basics": "Cache: respondendo mais rápido com um atalho",
       "redundancy-and-failover": "Quando algo quebra: redundância e failover",
-      "availability-and-spare-capacity": "Continuar no ar: disponibilidade e folga de capacidade"
+      "availability-and-spare-capacity": "Continuar no ar: disponibilidade e folga de capacidade",
+      "what-is-the-internet": "O que é a internet?",
+      "ip-addresses-and-dns": "Endereços e nomes: IP e DNS"
     },
     "goToBuilder": "Abrir o builder"
   },
@@ -338,7 +341,10 @@
       "balancer_feeds_two_servers": "Conecte o balanceador de carga a pelo menos dois desses servidores.",
       "client_reaches_database_through_balancer": "Conecte na ordem: cliente → balanceador de carga → servidor → banco de dados.",
       "has_cache": "Adicione um cache para manter as respostas populares perto da aplicação.",
-      "server_uses_cache_and_database": "Conecte um servidor ao cache e também ao banco de dados."
+      "server_uses_cache_and_database": "Conecte um servidor ao cache e também ao banco de dados.",
+      "has_internet": "Adicione a internet entre o cliente e o servidor.",
+      "has_dns": "Adicione o DNS, a lista telefônica que descobre o endereço do servidor.",
+      "client_reaches_server_through_internet_and_dns": "Conecte na ordem: cliente → internet → DNS → servidor."
     },
     "save": {
       "save": "Salvar",
