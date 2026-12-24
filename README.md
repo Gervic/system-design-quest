@@ -47,7 +47,7 @@ engineering rules and module boundaries.
 
 - **Accounts** — register / log in; the language (`en`, `pt-BR`) is an explicit preference. The session
   is an `httpOnly` cookie set by the Next.js server; the browser never sees the API token. Logout revokes the token,
-  e-mail addresses are confirmed through a mailed link, and a forgotten password is reset through one (rate limited,
+  an active session is renewed for up to 7 days, e-mail addresses are confirmed through a mailed link, and a forgotten password is reset through one (rate limited,
   and the answers never reveal whether an address has an account).
 - **Learning Engine** — localized lessons with server-graded quizzes.
 - **Gamification** — XP granted only by the backend, once per event (retry-safe), career levels and achievements.

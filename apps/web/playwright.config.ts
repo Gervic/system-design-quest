@@ -42,6 +42,9 @@ export default defineConfig({
         AUTH_REGISTER_MAX_PER_IP: '1000',
         AUTH_LOGIN_MAX_ATTEMPTS_PER_IP: '1000',
         AUTH_FORGOT_MAX_PER_IP: '1000',
+        // Tokens that start inside the renewal window, so the middleware renews the session on every request.
+        ACCESS_TOKEN_EXPIRE_MINUTES: '10',
+        AUTH_REFRESH_MAX_PER_USER: '100000',
         EMAIL_PROVIDER: 'file',
         EMAIL_OUTBOX_DIR: outboxDir,
         APP_BASE_URL: `http://localhost:${WEB_PORT}`,

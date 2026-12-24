@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     # Auth
     SECRET_KEY: str = os.getenv("SECRET_KEY", "dev-secret-key-change-in-production")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    # A session can be renewed (POST /auth/refresh) while it is active, but never beyond this age since login.
+    SESSION_MAX_AGE_HOURS: int = 168
+    AUTH_REFRESH_MAX_PER_USER: int = 60  # per rate-limit window
     
     # AI
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")

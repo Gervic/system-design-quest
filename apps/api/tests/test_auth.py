@@ -152,3 +152,85 @@ def test_a_token_without_a_version_claim_counts_as_version_zero(client):
     user_id = client.get("/api/v1/auth/me", headers=_bearer(_login(client).json()["access_token"])).json()["id"]
     legacy = jwt.encode({"sub": user_id, "exp": datetime.now(timezone.utc) + timedelta(minutes=5)}, settings.SECRET_KEY, algorithm="HS256")
     assert client.get("/api/v1/auth/me", headers=_bearer(legacy)).status_code == 200
+
+
+# ---- session renewal -------------------------------------------------------------------------------------------
+
+def _claims(token):
+    from jose import jwt
+
+    from app.core.config import settings
+
+    return jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+
+
+def test_refresh_issues_a_new_token_that_keeps_the_login_time_and_version(client):
+    _register(client)
+    first = _login(client).json()["access_token"]
+    r = client.post("/api/v1/auth/refresh", headers=_bearer(first))
+    assert r.status_code == 200
+    second = r.json()["access_token"]
+    assert client.get("/api/v1/auth/me", headers=_bearer(second)).status_code == 200
+    a, b = _claims(first), _claims(second)
+    assert (b["sub"], b["tv"], b["at"]) == (a["sub"], a["tv"], a["at"])
+    assert b["exp"] >= a["exp"]
+
+
+def test_refresh_requires_a_valid_token(client):
+    from app.core.security import create_access_token
+
+    assert client.post("/api/v1/auth/refresh").status_code == 401
+    assert client.post("/api/v1/auth/refresh", headers=_bearer("garbage")).status_code == 401
+    _register(client)
+    expired = create_access_token(client.get("/api/v1/auth/me", headers=_bearer(_login(client).json()["access_token"])).json()["id"], expires_minutes=-1)
+    assert client.post("/api/v1/auth/refresh", headers=_bearer(expired)).status_code == 401
+
+
+def test_a_revoked_session_cannot_be_renewed_and_a_renewed_one_is_revoked_by_logout(client):
+    _register(client)
+    first = _login(client).json()["access_token"]
+    renewed = client.post("/api/v1/auth/refresh", headers=_bearer(first)).json()["access_token"]
+    assert client.post("/api/v1/auth/logout", headers=_bearer(renewed)).status_code == 204
+    assert client.get("/api/v1/auth/me", headers=_bearer(renewed)).status_code == 401
+    assert client.post("/api/v1/auth/refresh", headers=_bearer(first)).status_code == 401  # same version, now revoked
+
+
+def test_a_session_cannot_be_renewed_past_the_absolute_limit(client):
+    from datetime import datetime, timedelta, timezone
+
+    from app.core.config import settings
+    from app.core.security import create_access_token
+
+    _register(client)
+    user_id = client.get("/api/v1/auth/me", headers=_bearer(_login(client).json()["access_token"])).json()["id"]
+    long_ago = int((datetime.now(timezone.utc) - timedelta(hours=settings.SESSION_MAX_AGE_HOURS, minutes=1)).timestamp())
+    old_session = create_access_token(user_id, auth_time=long_ago)
+    assert client.get("/api/v1/auth/me", headers=_bearer(old_session)).status_code == 200  # still valid on its own
+    r = client.post("/api/v1/auth/refresh", headers=_bearer(old_session))
+    assert r.status_code == 401 and r.json()["detail"] == {"code": "session_expired"}
+    recent = create_access_token(user_id, auth_time=long_ago + 3600 * 24)
+    assert client.post("/api/v1/auth/refresh", headers=_bearer(recent)).status_code == 200
+
+
+def test_a_token_without_a_login_time_can_be_renewed_and_gets_one(client):
+    from datetime import datetime, timedelta, timezone
+
+    from jose import jwt
+
+    from app.core.config import settings
+
+    _register(client)
+    user_id = client.get("/api/v1/auth/me", headers=_bearer(_login(client).json()["access_token"])).json()["id"]
+    legacy = jwt.encode({"sub": user_id, "exp": datetime.now(timezone.utc) + timedelta(minutes=5)}, settings.SECRET_KEY, algorithm="HS256")
+    renewed = client.post("/api/v1/auth/refresh", headers=_bearer(legacy)).json()["access_token"]
+    assert isinstance(_claims(renewed)["at"], int)
+
+
+def test_refresh_is_rate_limited_per_user(client, monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "AUTH_REFRESH_MAX_PER_USER", 3)
+    _register(client)
+    token = _login(client).json()["access_token"]
+    statuses = [client.post("/api/v1/auth/refresh", headers=_bearer(token)).status_code for _ in range(4)]
+    assert statuses == [200, 200, 200, 429]

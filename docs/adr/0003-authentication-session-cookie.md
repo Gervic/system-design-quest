@@ -42,9 +42,18 @@ and cookies, when used, must be secure and HTTP-only (10).
   clearing the cookie (the cookie is cleared even if the call fails). Costs: logout is "sign out everywhere" (there is
   no per-device session), and a token without the claim counts as version 0. Logging in again does not bump the
   version, so sessions on other devices survive a new login.
-- **There is still no refresh token (next item):** a session ends 30 minutes after login and the learner signs in again. A sliding
-  renewal needs the cookie to be rewritten on page loads, which server components cannot do (they would need
-  middleware or a refresh handler), and a long-lived refresh token would need a session store; both are deferred.
+- **Sliding session renewal (no refresh token).** The access token still lives 30 minutes, but an *active* session is
+  renewed: `POST /auth/refresh` takes a still-valid token and returns a new one with a fresh lifetime, the same
+  `token_version` and the same login time (`at` claim). It refuses (`401 {"code": "session_expired"}`) once
+  `SESSION_MAX_AGE_HOURS` (default 168 = 7 days) have passed since the original login, never renews an expired or
+  revoked token, and is rate limited per user. The Next.js middleware calls it for page and API requests when less
+  than 15 minutes of the token are left, and rewrites the cookie (a refusal clears the cookie; a temporary failure
+  keeps the current token). The middleware only reads `exp` from the unverified payload to decide *when to ask*; the
+  backend decides everything. So someone who keeps using the app stays signed in for up to 7 days, and someone idle for
+  30 minutes signs in again. Why not a refresh token: a long-lived credential needs a server-side session store (and
+  rotation and reuse detection) to be safer than this, and the portfolio scope does not justify it. Costs: a stolen
+  token that its thief keeps using can be renewed until the 7-day limit, a logout or a password reset (all end it);
+  there are no per-device sessions; and parallel requests inside the window each renew (harmless, but extra calls).
 - **Rate limiting on `/auth/*`** (`app/core/rate_limit.py`, in-memory sliding window, answer `429` with
   `{"code": "rate_limited"}` and `Retry-After`): login allows 5 failed attempts per e-mail and 30 attempts per address
   in 15 minutes (a success clears the e-mail's failures), and registration allows 10 per address per 15 minutes

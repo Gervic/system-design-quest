@@ -1,10 +1,12 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from fastapi.security import HTTPAuthorizationCredentials
+
+from app.api.deps import bearer_scheme, get_current_user
 from app.core.config import settings
 from app.core.models import Profile, User
 from app.core.rate_limit import client_ip, limiter
@@ -15,7 +17,7 @@ from app.core.schemas import (
     UserLogin,
 )
 from app.modules.identity import tokens
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import create_access_token, decode_claims, hash_password, verify_password
 from app.core.utils import generate_id
 from app.database.session import get_db
 
@@ -123,6 +125,28 @@ def logout(current_user: User = Depends(get_current_user), db: Session = Depends
     out of all devices; a stolen token stops working immediately instead of at expiry."""
     db.query(User).filter(User.id == current_user.id).update({User.token_version: User.token_version + 1})
     db.commit()
+
+
+@router.post("/refresh", response_model=Token)
+def refresh(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    current_user: User = Depends(get_current_user),
+):
+    """Renew an active session: a new token with a fresh lifetime, same revocation version and same login time.
+    Only a still-valid token can be renewed (an expired one means signing in again), and never beyond
+    SESSION_MAX_AGE_HOURS since the original login."""
+    claims = decode_claims(credentials.credentials)  # get_current_user already proved it is valid
+    now = int(datetime.now(timezone.utc).timestamp())
+    auth_time = claims.auth_time if claims and claims.auth_time is not None else now
+    key = f"refresh:user:{current_user.id}"
+    if limiter.count(key, settings.AUTH_WINDOW_SECONDS) >= settings.AUTH_REFRESH_MAX_PER_USER:
+        raise _too_many(key)
+    limiter.hit(key, settings.AUTH_WINDOW_SECONDS)
+    if now - auth_time > settings.SESSION_MAX_AGE_HOURS * 3600:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, {"code": "session_expired"}, headers={"WWW-Authenticate": "Bearer"}
+        )
+    return Token(access_token=create_access_token(current_user.id, token_version=current_user.token_version or 0, auth_time=auth_time))
 
 
 @router.get("/me", response_model=MeResponse)
