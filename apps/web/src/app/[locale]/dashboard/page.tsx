@@ -18,7 +18,8 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
   const me = result.data;
   const [t, progress] = await Promise.all([getTranslations('dashboard'), getProgress(locale)])
   const tc = await getTranslations('careers');
-  const tn = await getTranslations('dashboardLinks');;
+  const tn = await getTranslations('dashboardLinks');
+  const ta = await getTranslations('admin');
   const name = me.profile?.display_name || me.profile?.username || me.email || '';
   const level = progress.current_career_level;
 
@@ -52,6 +53,13 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
           </Link>
         ))}
       </nav>
+      {me.is_admin && (
+        <p>
+          <Link href="/admin/content" className="font-medium text-brand underline">
+            {ta('nav')}
+          </Link>
+        </p>
+      )}
       <div>
         <LogoutButton />
       </div>

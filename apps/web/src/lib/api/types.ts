@@ -11,6 +11,7 @@ export type Me = {
   id: string;
   email: string;
   is_active: boolean;
+  is_admin?: boolean;
   profile: Profile | null;
 };
 
