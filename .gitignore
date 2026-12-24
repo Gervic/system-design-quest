@@ -16,7 +16,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+# Python virtualenv libs only; do not match source folders such as apps/web/src/lib
+/lib/
+apps/api/lib/
 lib64/
 parts/
 sdist/

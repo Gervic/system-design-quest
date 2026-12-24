@@ -1,0 +1,44 @@
+import type { AuthErrorCode } from './errors';
+
+export type AuthResult = { ok: true } | { ok: false; code: AuthErrorCode };
+
+const CODES: readonly AuthErrorCode[] = [
+  'invalid_credentials',
+  'email_taken',
+  'username_taken',
+  'validation',
+  'unavailable',
+  'unknown',
+];
+
+async function post(url: string, payload?: unknown): Promise<AuthResult> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+    });
+  } catch {
+    return { ok: false, code: 'unavailable' };
+  }
+  if (res.ok) return { ok: true };
+  const data: unknown = await res.json().catch(() => null);
+  const code = typeof data === 'object' && data !== null ? (data as { code?: unknown }).code : undefined;
+  // The response is untrusted: only accept known codes.
+  return { ok: false, code: CODES.find((c) => c === code) ?? 'unknown' };
+}
+
+export const login = (email: string, password: string) => post('/api/auth/login', { email, password });
+
+export type RegisterInput = {
+  email: string;
+  password: string;
+  username: string;
+  display_name?: string;
+  language: 'en' | 'pt-BR';
+  initial_knowledge_level: 'beginner' | 'intermediate' | 'advanced';
+};
+
+export const register = (input: RegisterInput) => post('/api/auth/register', input);
+export const logout = () => post('/api/auth/logout');
