@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Text, JSON, Enum as SQLEnum
+from sqlalchemy import UniqueConstraint, Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Text, JSON, Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declarative_base
 import enum
@@ -115,6 +115,7 @@ class Quiz(Base):
     lesson_id = Column(String(36), ForeignKey("lessons.id"), nullable=False)
     title = Column(String(255))
     description = Column(Text)
+    language = Column(String(10), nullable=False, default="en", server_default="en")  # one quiz per language
     order = Column(Integer)
     
     lesson = relationship("Lesson", back_populates="quizzes")
@@ -214,6 +215,7 @@ class MissionProgress(Base):
 
 class LessonProgress(Base):
     __tablename__ = "lesson_progress"
+    __table_args__ = (UniqueConstraint("user_id", "lesson_id", name="uq_lesson_progress_user_lesson"),)
     
     id = Column(String(36), primary_key=True)
     lesson_id = Column(String(36), ForeignKey("lessons.id"), nullable=False)
@@ -244,6 +246,8 @@ class EvaluationRubric(Base):
 
 class XPEvent(Base):
     __tablename__ = "xp_events"
+    # Idempotency: a given reward (event type + source) can be granted to a user only once.
+    __table_args__ = (UniqueConstraint("user_id", "event_type", "source_id", name="uq_xp_events_user_type_source"),)
     
     id = Column(String(36), primary_key=True)
     user_id = Column(String(36), ForeignKey("users.id"), nullable=False)

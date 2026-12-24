@@ -5,8 +5,51 @@ import uuid
 from app.database import SessionLocal
 from app.database.migrations import run_migrations
 from app.core.models import (
-    Track, Module, Mission, Achievement, Scenario, EvaluationRubric
+    Track, Module, Mission, Achievement, Scenario, EvaluationRubric,
+    ContentVersion, Lesson, Quiz, QuizQuestion,
 )
+from app.core.seed_content import LESSONS
+from datetime import datetime
+
+def seed_lessons(db):
+    """Seed lessons, published content and quizzes. Idempotent per lesson slug."""
+    modules = {m.slug: m for m in db.query(Module).all()}
+    for spec in LESSONS:
+        if db.query(Lesson).filter_by(slug=spec["slug"]).first():
+            continue
+        module = modules[spec["module"]]
+        english = spec["content"]["en"]
+        lesson = Lesson(
+            id=str(uuid.uuid4()), module_id=module.id, title=english["title"], slug=spec["slug"],
+            order=spec["order"], is_active=True,
+        )
+        db.add(lesson)
+        db.flush()
+        for language, data in spec["content"].items():
+            db.add(ContentVersion(
+                id=str(uuid.uuid4()), lesson_id=lesson.id, version=1, language=language,
+                title=data["title"],
+                content={
+                    "schema_version": 1,
+                    "learning_objectives": data["objectives"],
+                    "blocks": data["blocks"],
+                },
+                is_published=True, published_at=datetime.utcnow(),
+            ))
+            quiz = Quiz(
+                id=str(uuid.uuid4()), lesson_id=lesson.id, title=data["quiz"]["title"],
+                language=language, order=1,
+            )
+            db.add(quiz)
+            db.flush()
+            for i, q in enumerate(data["quiz"]["questions"], 1):
+                db.add(QuizQuestion(
+                    id=str(uuid.uuid4()), quiz_id=quiz.id, question_text=q["text"],
+                    question_type=q.get("type", "multiple_choice"), options=q["options"],
+                    correct_answer=str(q["answer"]), explanation=q["explanation"], order=i,
+                ))
+    db.commit()
+
 
 def init_database():
     """Apply Alembic migrations, then seed basic data if the database is empty."""
@@ -16,7 +59,8 @@ def init_database():
     try:
         # Check if data already exists
         if db.query(Track).count() > 0:
-            print("Database already seeded, skipping initialization")
+            print("Base data already seeded, skipping")
+            seed_lessons(db)
             return
         
         # Create Tech Foundations track
@@ -116,6 +160,7 @@ def init_database():
             db.add(achievement)
         
         db.commit()
+        seed_lessons(db)
         print("✅ Database initialized and seeded successfully!")
         
     except Exception as e:
