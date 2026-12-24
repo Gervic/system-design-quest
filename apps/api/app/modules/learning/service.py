@@ -265,3 +265,60 @@ def get_progress(db: Session, user: User) -> schemas.ProgressOut:
         completed_lesson_ids=completed,
         passed_quiz_ids=passed_quizzes,
     )
+
+
+class PublishConflictError(Exception):
+    """Content cannot be published as asked. `code` is a stable, machine-readable reason."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+def publish_lesson_content(
+    db: Session, *, module_slug: str, lesson_slug: str, language: str, title: str, content: dict, quiz: dict,
+    order: Optional[int] = None, generation_model: Optional[str] = None, generation_prompt_hash: Optional[str] = None,
+) -> str:
+    """Public helper for the content workflow: publishes already validated content as a lesson (or as a new
+    language of an existing lesson in the same module) with its quiz. Returns the lesson id. The caller commits.
+
+    `content` is checked against the LessonContent contract here, so nothing that fails it can reach learners.
+    """
+    try:
+        validated = schemas.LessonContent.model_validate(content)
+    except ValidationError:
+        raise PublishConflictError("invalid_content")
+    module = db.query(Module).filter_by(slug=module_slug).first()
+    if module is None:
+        raise PublishConflictError("module_not_found")
+
+    lesson = db.query(Lesson).filter_by(slug=lesson_slug).first()
+    if lesson is None:
+        next_order = (max((l.order or 0 for l in module.lessons), default=0)) + 1
+        lesson = Lesson(id=generate_id(), module_id=module.id, title=title, slug=lesson_slug, order=order or next_order, is_active=True)
+        db.add(lesson)
+        db.flush()
+    else:
+        if lesson.module_id != module.id:
+            raise PublishConflictError("slug_in_other_module")
+        has_content = db.query(ContentVersion).filter_by(lesson_id=lesson.id, language=language).first() is not None
+        has_quiz = db.query(Quiz).filter_by(lesson_id=lesson.id, language=language).first() is not None
+        if has_content or has_quiz:
+            raise PublishConflictError("language_exists")  # never overwrite published content
+
+    now = datetime.utcnow()
+    db.add(ContentVersion(
+        id=generate_id(), lesson_id=lesson.id, version=1, language=language, title=title,
+        content=validated.model_dump(), generation_model=generation_model, generation_prompt_hash=generation_prompt_hash,
+        is_published=True, published_at=now,
+    ))
+    quiz_row = Quiz(id=generate_id(), lesson_id=lesson.id, title=quiz["title"], language=language, order=1)
+    db.add(quiz_row)
+    db.flush()
+    for i, q in enumerate(quiz["questions"], 1):
+        db.add(QuizQuestion(
+            id=generate_id(), quiz_id=quiz_row.id, question_text=q["text"], question_type=q["type"], options=q["options"],
+            correct_answer=str(q["correct_index"]), explanation=q["explanation"], order=i,
+        ))
+    db.flush()
+    return lesson.id

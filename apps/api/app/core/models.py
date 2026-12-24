@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import UniqueConstraint, Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Text, JSON, Enum as SQLEnum
+from sqlalchemy import Index, UniqueConstraint, false, Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Text, JSON, Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declarative_base
 import enum
@@ -13,6 +13,8 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
     is_active = Column(Boolean, default=True)
+    # Editorial/admin role. Never set through registration; see scripts/make_admin.py.
+    is_admin = Column(Boolean, nullable=False, default=False, server_default=false())
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -393,3 +395,44 @@ class MentorMessage(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     
     session = relationship("MentorSession", back_populates="messages")
+
+
+class ContentDraft(Base):
+    """An AI-generated lesson draft. It never becomes learner-visible content until an editor approves
+    and publishes it (publishing copies it into lessons / content_versions / quizzes)."""
+    __tablename__ = "content_drafts"
+    __table_args__ = (
+        Index("ix_content_drafts_created_by_created_at", "created_by", "created_at"),
+        Index("ix_content_drafts_status", "status"),
+    )
+
+    id = Column(String(36), primary_key=True)
+    created_by = Column(String(36), ForeignKey("users.id"), nullable=False)
+    # generating input
+    topic = Column(String(100), nullable=False)
+    level = Column(String(20), nullable=False)
+    language = Column(String(10), nullable=False)
+    learning_objectives = Column(JSON, nullable=False)
+    content_types = Column(JSON, nullable=False)
+    approved_sources = Column(JSON, nullable=False)
+    # workflow: ready_for_review | invalid | failed | approved | rejected | published
+    status = Column(String(20), nullable=False)
+    content = Column(JSON, nullable=True)  # validated GeneratedLesson (schema_version in `schema_version`)
+    raw_output = Column(Text, nullable=True)  # kept only for unusable output, for the editor's diagnosis
+    validation = Column(JSON, nullable=True)  # {"issues": [...]}
+    error_code = Column(String(50), nullable=True)
+    # provenance
+    provider = Column(String(50), nullable=False)
+    model = Column(String(255), nullable=True)
+    prompt_version = Column(String(50), nullable=False)
+    prompt_hash = Column(String(64), nullable=False)
+    schema_version = Column(String(10), nullable=False)
+    attempts = Column(Integer, nullable=False, default=1)
+    input_tokens = Column(Integer, nullable=True)
+    output_tokens = Column(Integer, nullable=True)
+    # review
+    reviewed_by = Column(String(36), ForeignKey("users.id"), nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
+    published_lesson_id = Column(String(36), ForeignKey("lessons.id"), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

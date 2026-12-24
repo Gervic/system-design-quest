@@ -27,3 +27,10 @@ def get_current_user(
     if user is None or not user.is_active:
         raise unauthorized
     return user
+
+
+def require_admin(user: User = Depends(get_current_user)) -> User:
+    """Editorial/admin routes. The role comes from the database, never from the request."""
+    if not user.is_admin:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required")
+    return user

@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
     ANTHROPIC_MODEL: str = os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5")
     
+    # AI content generation (Anthropic is the approved provider; "fake" is for local development and tests only)
+    CONTENT_PROVIDER: str = os.getenv("CONTENT_PROVIDER", "anthropic")
+    CONTENT_MAX_OUTPUT_TOKENS: int = int(os.getenv("CONTENT_MAX_OUTPUT_TOKENS", "4000"))
+    CONTENT_TIMEOUT_SECONDS: float = float(os.getenv("CONTENT_TIMEOUT_SECONDS", "60"))
+    CONTENT_MAX_RETRIES: int = int(os.getenv("CONTENT_MAX_RETRIES", "2"))
+    CONTENT_MAX_GENERATIONS_PER_HOUR: int = int(os.getenv("CONTENT_MAX_GENERATIONS_PER_HOUR", "20"))
+
     # AI Mentor (provider-neutral; "rule_based" needs no external service)
     MENTOR_PROVIDER: str = os.getenv("MENTOR_PROVIDER", "rule_based")
     MENTOR_MAX_MESSAGES_PER_HOUR: int = int(os.getenv("MENTOR_MAX_MESSAGES_PER_HOUR", "30"))
@@ -39,3 +46,6 @@ settings = Settings()
 
 if settings.ENVIRONMENT == "production" and settings.SECRET_KEY == "dev-secret-key-change-in-production":
     raise RuntimeError("SECRET_KEY must be set to a secure value in production")
+
+if settings.ENVIRONMENT == "production" and settings.CONTENT_PROVIDER == "fake":
+    raise RuntimeError("CONTENT_PROVIDER=fake is for development and tests only")
