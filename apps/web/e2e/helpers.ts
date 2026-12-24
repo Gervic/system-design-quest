@@ -74,6 +74,22 @@ export const LESSONS = {
       'Adding a load balancer and more servers always removes the database as a possible bottleneck.': 'False',
     },
   },
+  latency: {
+    title: 'Why is it slow? Latency and bottlenecks',
+    answers: {
+      'What is a bottleneck?': 'The component that limits the whole system',
+      'Two servers handle 2,000 requests per second, but the database answers only 500 queries per second and each request needs one query. Roughly how many requests per second can the system serve?': 'About 500',
+      'Adding more application servers always makes the whole system faster.': 'False',
+    },
+  },
+  caching: {
+    title: 'Caching: answering faster with a shortcut',
+    answers: {
+      'What does a cache hit mean?': 'The answer was found in the cache, without asking the database',
+      '1,500 requests per second arrive and the cache has a hit ratio of 0.8. How many requests per second reach the database?': '300',
+      'Cached data is always identical to what is in the database.': 'False',
+    },
+  },
 } as const;
 
 export async function openMission(page: Page, title: string) {
@@ -113,6 +129,33 @@ export async function completeFirstMission(page: Page) {
   await page.getByRole('button', { name: 'Run simulation' }).click();
   await expect(page.getByText('The system handles this scenario.')).toBeVisible();
   await openMission(page, 'Build Your First App');
+  await page.getByRole('button', { name: 'Complete mission' }).click();
+  await expect(page.getByText(/Mission completed! You earned \d+ XP\./)).toBeVisible();
+}
+
+/** Mission 3 end to end (needs Mission 2 done): lessons, a load balancer in front of two servers, a healthy run. */
+export async function completeScalingMission(page: Page) {
+  await completeLesson(page, LESSONS.scaling.title, LESSONS.scaling.answers);
+  await completeLesson(page, LESSONS.loadBalancer.title, LESSONS.loadBalancer.answers);
+  await openMission(page, 'Handle the Traffic');
+  await page.getByRole('button', { name: 'Build your architecture' }).click();
+  await expect(page).toHaveURL(/\/en\/builder\/[\w-]+/);
+  await page.getByRole('button', { name: 'Add Load balancer' }).click();
+  await page.getByRole('button', { name: 'Add API Server' }).click();
+  await selectNode(page, 'browser_1');
+  await page.getByRole('button', { name: 'Remove the connection Browser (browser_1) → API Server (api_server_1)' }).click();
+  await connect(page, 'load_balancer_1');
+  await selectNode(page, 'load_balancer_1');
+  await connect(page, 'api_server_1');
+  await connect(page, 'api_server_2');
+  await selectNode(page, 'api_server_2');
+  await connect(page, 'sql_database_1');
+  await saveDesign(page);
+  await page.getByRole('link', { name: 'Simulate' }).click();
+  await page.getByRole('radio', { name: /Growing traffic/ }).check();
+  await page.getByRole('button', { name: 'Run simulation' }).click();
+  await expect(page.getByText('The system handles this scenario.')).toBeVisible();
+  await openMission(page, 'Handle the Traffic');
   await page.getByRole('button', { name: 'Complete mission' }).click();
   await expect(page.getByText(/Mission completed! You earned \d+ XP\./)).toBeVisible();
 }

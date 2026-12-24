@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
 const MISSION_SCENARIO: Record<string, string> = {
   'build-first-app': 'steady-traffic',
   'handle-traffic': 'growing-traffic',
+  'make-it-faster': 'popular-pages',
 };
 
 export default async function MissionPage({ params: { locale, id } }: { params: { locale: string; id: string } }) {

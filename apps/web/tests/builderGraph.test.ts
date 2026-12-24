@@ -116,3 +116,22 @@ describe('guided start for Mission 3', () => {
     for (const e of g.edges) expect([ids.has(e.source), ids.has(e.target)]).toEqual([true, true]);
   });
 });
+
+describe('guided start for Mission 4', () => {
+  const g = GUIDED_START['make-it-faster'];
+
+  it('starts with a scaled-out app whose database is the default (small) size and has no cache', () => {
+    const byId = Object.fromEntries(g.nodes.map((n) => [n.id, n]));
+    expect(g.nodes.filter((n) => n.type === 'api_server')).toHaveLength(2);
+    expect(g.nodes.some((n) => n.type === 'cache')).toBe(false);
+    expect(byId.sql_database_1.config.capacity_qps).toBe(500);
+    expect(g.edges.filter((e) => e.source === 'load_balancer_1')).toHaveLength(2);
+  });
+
+  it('has unique ids and only references existing nodes', () => {
+    const ids = new Set(g.nodes.map((n) => n.id));
+    expect(ids.size).toBe(g.nodes.length);
+    expect(new Set(g.edges.map((e) => e.id)).size).toBe(g.edges.length);
+    for (const e of g.edges) expect([ids.has(e.source), ids.has(e.target)]).toEqual([true, true]);
+  });
+});

@@ -49,14 +49,15 @@ engineering rules and module boundaries.
   is an `httpOnly` cookie set by the Next.js server; the browser never sees the API token.
 - **Learning Engine** — localized lessons with server-graded quizzes.
 - **Gamification** — XP granted only by the backend, once per event (retry-safe), career levels and achievements.
-- **Missions** — the five Tech Foundations missions are defined. Missions 2 (“Build Your First App”) and 3
-  (“Handle the Traffic”) are fully playable: each needs its lessons, a design that meets the mission's requirements
-  and a healthy simulation of the mission's scenario. Mission 3 asks the learner to scale out: a load balancer in
-  front of at least two servers sharing one database.
+- **Missions** — the five Tech Foundations missions are defined. Missions 2 (“Build Your First App”), 3
+  (“Handle the Traffic”) and 4 (“Make It Faster”) are fully playable: each needs its lessons, a design that meets the
+  mission's requirements and a healthy simulation of the mission's scenario. Mission 3 asks the learner to scale out
+  (a load balancer in front of at least two servers sharing one database); Mission 4 to find the database
+  bottleneck and put a cache in front of it.
 - **Architecture Builder** — React Flow canvas over a versioned, library-independent graph contract, with
   backend validation, versioned saves and a text alternative to the diagram.
-- **Simulation Engine** — deterministic, LLM-free steady-state model with five scenarios (normal traffic,
-  growing traffic, traffic spike, server failure, database failure), bottleneck analysis and run comparison.
+- **Simulation Engine** — deterministic, LLM-free steady-state model with six scenarios (normal traffic,
+  growing traffic, popular pages, traffic spike, server failure, database failure), bottleneck analysis and run comparison.
 - **AI Mentor** — Socratic hints grounded in the learner's own validation and simulation results. It never
   grades, grants XP or unlocks missions. The default provider is rule based (no external service).
 - **Content generation** — admin-only workflow: Claude drafts a lesson, a deterministic validator checks it,
@@ -64,7 +65,8 @@ engineering rules and module boundaries.
 
 ### Known limitations
 
-- Only Missions 2 and 3 are playable. The other three are listed but show as “coming soon”.
+- Only Missions 2, 3 and 4 are playable. Missions 1 and 5 are listed but show as “coming soon”.
+- The simulator counts requests, not time: it finds bottlenecks but does not measure latency (the lessons say so).
 - The Anthropic content adapter has been tested with fake clients only. A first real generation needs your own
   `ANTHROPIC_API_KEY` and should be reviewed by hand.
 - The simulator is an educational model, not a benchmark. Its assumptions are listed with every result.

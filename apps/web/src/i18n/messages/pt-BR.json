@@ -166,7 +166,9 @@
       "build_architecture": "Construir uma arquitetura com cliente, servidor e banco de dados",
       "simulation_passed": "Execute uma simulação de tráfego normal no seu desenho e obtenha um resultado saudável",
       "build_architecture_handle-traffic": "Monte uma arquitetura em que um balanceador de carga divide o tráfego entre pelo menos dois servidores que usam um mesmo banco de dados",
-      "simulation_passed_handle-traffic": "Execute a simulação “Tráfego crescente” no seu desenho e obtenha um resultado saudável"
+      "simulation_passed_handle-traffic": "Execute a simulação “Tráfego crescente” no seu desenho e obtenha um resultado saudável",
+      "build_architecture_make-it-faster": "Monte uma arquitetura em que um servidor consulta primeiro um cache e o banco de dados só para o que o cache não tem",
+      "simulation_passed_make-it-faster": "Execute a simulação “Páginas populares” no seu desenho e obtenha um resultado saudável"
     },
     "met": "Feito",
     "notMet": "Ainda não feito",
@@ -198,7 +200,7 @@
       "make-it-faster": {
         "title": "Deixe Mais Rápido",
         "description": "Melhore o desempenho com cache.",
-        "story": "Os usuários reclamam que as páginas demoram a carregar. Ache o gargalo e acelere tudo."
+        "story": "O app da Nexora já tem servidores de sobra, mas sob muito tráfego ainda se perdem requisições: o banco de dados não consegue responder a tantas perguntas. Encontre o gargalo e tire trabalho dele."
       },
       "never-go-down": {
         "title": "Nunca Saia do Ar",
@@ -210,7 +212,9 @@
       "client-server-database": "Cliente, Servidor e Banco de Dados",
       "how-http-works": "Como funciona uma requisição web (HTTP)",
       "scaling-up-and-out": "Quando chegam mais pessoas: escalabilidade",
-      "load-balancer-basics": "Balanceadores de carga: dividindo o trabalho"
+      "load-balancer-basics": "Balanceadores de carga: dividindo o trabalho",
+      "latency-and-bottlenecks": "Por que está lento? Latência e gargalos",
+      "caching-basics": "Cache: respondendo mais rápido com um atalho"
     },
     "goToBuilder": "Abrir o builder"
   },
@@ -328,7 +332,9 @@
       "has_load_balancer": "Adicione um balanceador de carga para dividir o tráfego.",
       "has_two_application_servers": "Tenha pelo menos dois servidores que executam a sua aplicação.",
       "balancer_feeds_two_servers": "Conecte o balanceador de carga a pelo menos dois desses servidores.",
-      "client_reaches_database_through_balancer": "Conecte na ordem: cliente → balanceador de carga → servidor → banco de dados."
+      "client_reaches_database_through_balancer": "Conecte na ordem: cliente → balanceador de carga → servidor → banco de dados.",
+      "has_cache": "Adicione um cache para manter as respostas populares perto da aplicação.",
+      "server_uses_cache_and_database": "Conecte um servidor ao cache e também ao banco de dados."
     },
     "save": {
       "save": "Salvar",
@@ -457,6 +463,10 @@
       "growing-traffic": {
         "name": "Tráfego crescente",
         "description": "O app ficou popular: cinco vezes mais visitantes do que o normal."
+      },
+      "popular-pages": {
+        "name": "Páginas populares",
+        "description": "Muitos visitantes pedem dados ao mesmo tempo, e cada requisição precisa de informações do banco de dados."
       },
       "traffic-spike": {
         "name": "Pico de tráfego",
