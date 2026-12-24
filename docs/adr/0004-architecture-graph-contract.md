@@ -47,9 +47,14 @@ and the Simulation Engine, so it must stay stable and reproducible.
   (`apps/web/scripts/generate-graph-types.mjs` with `json-schema-to-typescript`, output
   `src/lib/builder/graph.generated.ts`, `npm run generate:types`); a CI step (`npm run check:types`) fails when the
   committed file is stale, and `types.ts` only layers on top of it (`config` is made required, because the backend
-  always returns it filled in). Chain: Pydantic models -> JSON Schema -> TypeScript. Only the graph document is
-  covered; the other frontend types (catalog entries, validation issues, projects) are still written by hand and
-  can drift from the API responses, which would need the OpenAPI schema.
+  always returns it filled in). Chain: Pydantic models -> JSON Schema -> TypeScript. The HTTP API
+  types come the same way from the app's OpenAPI document (`packages/contracts/openapi.json`, exported with
+  `python scripts/export_openapi.py` in `apps/api`, kept fresh by a test; `apps/web/src/lib/api/schema.generated.ts`
+  via `openapi-typescript`), and the per-area `types.ts` files are aliases of it. Response models therefore have to
+  be precise: use `Literal` for closed sets and `json_schema_serialization_defaults_required` so fields with
+  defaults are not optional in the published schema. The first generation found real drift (the scenario list
+  returns `failure_count`, not `failed_components`; recommendation params can hold lists; `cache_hit_fraction` is
+  never null). `Node.config` and `ConfigFieldOut.default` stay loosely typed in the API and are narrowed by hand.
 - Versions are never pruned. Frequent autosave would grow the table; add a cap or pruning before enabling it.
 - Adding a component means touching the registry, the message catalogs, the validation/simulation behaviour (or
   marking it visual-only) and the tests.

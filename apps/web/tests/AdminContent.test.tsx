@@ -19,7 +19,7 @@ const body = (fn: { mock: { calls: unknown[][] } }, n = 0) => JSON.parse(((fn.mo
 beforeEach(() => push.mockClear());
 
 describe('validateGeneration', () => {
-  const base = { topic: 'load-balancing', level: 'beginner' as const, language: 'en' as const, content_types: ['text'], learning_objectives: ['Explain a thing'], approved_sources: [] };
+  const base = { topic: 'load-balancing', level: 'beginner' as const, language: 'en' as const, content_types: ['text' as const], learning_objectives: ['Explain a thing'], approved_sources: [] };
   it('accepts a valid request', () => expect(validateGeneration(base)).toBeNull());
   it.each([
     [{ topic: 'Load Balancing' }, 'topic'], [{ topic: 'x' }, 'topic'],

@@ -21,6 +21,7 @@ export const project = (over: Partial<ProjectDetail> = {}): ProjectDetail => ({
   mission_id: 'm1',
   version_number: 1,
   updated_at: '2026-12-24T00:00:00',
+  created_at: '2026-12-24T00:00:00',
   architecture: {
     schema_version: '1.0',
     nodes: [

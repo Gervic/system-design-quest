@@ -18,6 +18,7 @@ const quiz: QuizOut = {
 
 const attempt = (over: Partial<AttemptOut> = {}): AttemptOut => ({
   id: 'a1',
+  completed_at: '2026-01-01T00:00:00Z',
   score: 1,
   passed: true,
   xp_awarded: 30,

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from typing import Literal, Optional, List, Dict, Any
 from datetime import datetime
 
@@ -169,6 +169,7 @@ class LessonProgressResponse(BaseModel):
         from_attributes = True
 
 class MeResponse(UserResponse):
+    model_config = ConfigDict(from_attributes=True, json_schema_serialization_defaults_required=True)
     profile: Optional[ProfileResponse] = None
     # Lets the frontend show editorial links. It is a display hint only: every admin route re-checks the role.
     is_admin: bool = False

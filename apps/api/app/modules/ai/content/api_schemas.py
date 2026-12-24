@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.ai.content.schemas import GeneratedLesson, Issue
+from app.modules.ai.content.schemas import ApprovedSource, GeneratedLesson, Issue
 
 DraftStatus = Literal["ready_for_review", "invalid", "failed", "approved", "rejected", "published"]
 
@@ -23,8 +23,8 @@ class DraftSummary(BaseModel):
 
 class DraftOut(DraftSummary):
     learning_objectives: List[str]
-    content_types: List[str]
-    approved_sources: List[Dict[str, Any]]
+    content_types: List[Literal["text", "analogy", "quiz", "challenge"]]
+    approved_sources: List[ApprovedSource]
     content: Optional[GeneratedLesson]
     issues: List[Issue]
     raw_output: Optional[str]

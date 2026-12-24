@@ -11,8 +11,8 @@ import { renderWithIntl } from './helpers';
 import { overloadedRun, run } from './simulationFixtures';
 
 const scenarios = [
-  { id: '1', slug: 'steady-traffic', version: 1, name: 'x', description: null, requests_per_second: 300, failed_components: [] },
-  { id: '2', slug: 'traffic-spike', version: 1, name: 'y', description: null, requests_per_second: 3000, failed_components: [] },
+  { id: '1', slug: 'steady-traffic', version: 1, name: 'x', description: null, requests_per_second: 300, failure_count: 0 },
+  { id: '2', slug: 'traffic-spike', version: 1, name: 'y', description: null, requests_per_second: 3000, failure_count: 0 },
 ];
 const summary = (r: ReturnType<typeof run>) => ({ ...r, result: undefined });
 

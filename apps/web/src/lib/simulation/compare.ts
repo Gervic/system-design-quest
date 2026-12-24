@@ -19,7 +19,14 @@ const delta = (before: number, after: number): Delta => ({
   change: Math.round((after - before) * 1e6) / 1e6,
 });
 
-const bottleneckIds = (run: Run) => new Set(run.result.bottlenecks.filter((b) => b.kind !== 'near_capacity').map((b) => b.component_id));
+const bottleneckIds = (run: Run) =>
+  new Set(
+    run.result.bottlenecks
+      .filter((b) => b.kind !== 'near_capacity')
+      .map((b) => b.component_id)
+      // `no_traffic_source` has no component, so it takes no part in the before/after comparison.
+      .filter((id): id is string => id !== null),
+  );
 
 /** Pure before/after comparison of two runs (the "before" run is the older design). */
 export function compareRuns(before: Run, after: Run): Comparison {

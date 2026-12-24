@@ -1,3 +1,4 @@
+import type { components } from '../api/schema.generated';
 import type {
   ArchitectureGraph as GeneratedGraph,
   Edge as GeneratedEdge,
@@ -15,40 +16,16 @@ export type GraphEdge = GeneratedEdge;
 export type GraphNode = GeneratedNode & { config: Record<string, ConfigValue> };
 export type ArchitectureGraph = Omit<GeneratedGraph, 'nodes'> & { nodes: GraphNode[] };
 
-export type ConfigFieldSpec = {
-  name: string;
-  kind: 'int' | 'float' | 'enum';
-  unit: string | null;
-  default: ConfigValue;
-  minimum: number | null;
-  maximum: number | null;
-  choices: string[];
-};
-export type CatalogComponent = {
-  type: NodeType; // the catalog lists exactly the contract's component types (checked by a backend test)
-  category: string;
-  simulated: boolean;
-  connects_to: string[];
-  config: ConfigFieldSpec[];
-};
+type S = components['schemas'];
 
-export type Issue = {
-  code: string;
-  severity: 'error' | 'warning';
-  node_id: string | null;
-  edge_id: string | null;
-  params: Record<string, unknown>;
-};
-export type MissionCheck = { rule: string; met: boolean };
-export type ValidationResult = { valid: boolean; issues: Issue[]; mission_checks: MissionCheck[] };
+export type ConfigFieldSpec = Omit<S['ConfigFieldOut'], 'default'> & { default: ConfigValue }; // `default` is `Any` in the API
+// The catalog lists exactly the contract's component types (checked by a backend test).
+export type CatalogComponent = Omit<S['ComponentOut'], 'type' | 'config'> & { type: NodeType; config: ConfigFieldSpec[] };
 
-export type Project = {
-  id: string;
-  title: string;
-  description: string | null;
-  mission_id: string | null;
-  version_number: number;
-  updated_at: string;
-  created_at?: string;
-};
-export type ProjectDetail = Project & { architecture: ArchitectureGraph; issues: Issue[]; mission_checks: MissionCheck[] };
+export type Issue = S['IssueOut'];
+export type MissionCheck = S['MissionCheckOut'];
+export type ValidationResult = S['ValidationOut'];
+
+export type Project = S['ProjectSummary'] & { created_at?: string };
+// The API returns the document as `ArchitectureGraph-Output` (config optional in the schema, always present).
+export type ProjectDetail = Omit<S['ProjectOut'], 'architecture'> & { architecture: ArchitectureGraph };

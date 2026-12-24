@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -14,11 +14,13 @@ def _clean_title(v: str) -> str:
 
 
 class IssueOut(BaseModel):
+    # Responses always carry every field: defaults are marked required in the published schema.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
     code: str
-    severity: str
+    severity: Literal["error", "warning"]
     node_id: Optional[str] = None
     edge_id: Optional[str] = None
-    params: Dict[str, Any] = {}
+    params: Dict[str, Any] = Field(default_factory=dict)
 
 
 class MissionCheckOut(BaseModel):
@@ -78,7 +80,7 @@ class ProjectOut(ProjectSummary):
 
 class ConfigFieldOut(BaseModel):
     name: str
-    kind: str
+    kind: Literal["int", "float", "enum"]
     unit: Optional[str]
     default: Any
     minimum: Optional[float]

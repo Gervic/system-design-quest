@@ -102,7 +102,7 @@ class QuizOut(BaseModel):
 
 
 class GeneratedLesson(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
     title: str = Field(min_length=1, max_length=120)
     learning_objectives: List[str] = Field(min_length=1, max_length=5)
     blocks: List[Block] = Field(min_length=1, max_length=40)
@@ -112,6 +112,7 @@ class GeneratedLesson(BaseModel):
 
 
 class Issue(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
     code: str
     severity: Literal["error", "warning"]
     path: Optional[str] = None

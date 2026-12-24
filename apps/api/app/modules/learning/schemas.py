@@ -42,6 +42,7 @@ CONTENT_SCHEMA_VERSION = 1
 
 
 class LessonContent(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
     schema_version: Literal[1]
     learning_objectives: List[str] = []
     blocks: List[ContentBlock]

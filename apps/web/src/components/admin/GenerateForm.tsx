@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import { FormAlert } from '@/components/FormAlert';
 import { useRouter } from '@/i18n/routing';
 import { generateDraft, type AdminError } from '@/lib/admin/client';
-import type { ApprovedSource, GenerationInput } from '@/lib/admin/types';
+import type { ApprovedSource, ContentType, GenerationInput } from '@/lib/admin/types';
 
 export const TOPIC_RE = /^[a-z0-9][a-z0-9_-]{1,99}$/;
 const SOURCE_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -33,7 +33,7 @@ export function GenerateForm() {
   const [level, setLevel] = useState<GenerationInput['level']>('beginner');
   const [language, setLanguage] = useState<GenerationInput['language']>(locale === 'pt-BR' ? 'pt-BR' : 'en');
   const [objectives, setObjectives] = useState<Row<{ text: string }>[]>([{ uid: next(), text: '' }]);
-  const [types, setTypes] = useState<string[]>(['text', 'analogy', 'quiz']);
+  const [types, setTypes] = useState<ContentType[]>(['text', 'analogy', 'quiz']);
   const [sources, setSources] = useState<Row<ApprovedSource & { url: string }>[]>([]);
   const [invalid, setInvalid] = useState<'topic' | 'objectives' | 'sources' | 'types' | null>(null);
   const [error, setError] = useState<AdminError | null>(null);

@@ -22,6 +22,7 @@ class MessageIn(BaseModel):
 
 
 class ReplyOut(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
     kind: Literal["socratic", "hint", "boundary", "fallback"]
     text: str
     questions: List[str]

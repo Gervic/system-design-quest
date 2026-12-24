@@ -1,9 +1,14 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import Dict, List, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.simulation.scenarios import MAX_REQUESTS_PER_SECOND
+
+
+Outcome = Literal["healthy", "degraded", "failing"]
+ComponentStatus = Literal["healthy", "saturated", "overloaded", "failed", "idle", "ignored"]
+BottleneckKind = Literal["overloaded", "failed", "near_capacity", "no_traffic_source"]
 
 
 class ScenarioOut(BaseModel):
@@ -36,7 +41,7 @@ class Metrics(BaseModel):
 class ComponentResult(BaseModel):
     id: str
     type: str
-    status: str
+    status: ComponentStatus
     capacity_rps: Optional[float]
     offered_rps: float
     processed_rps: float
@@ -48,7 +53,7 @@ class ComponentResult(BaseModel):
 class Bottleneck(BaseModel):
     component_id: Optional[str]
     component_type: Optional[str]
-    kind: str
+    kind: BottleneckKind
     utilization: Optional[float]
     offered_rps: float
     capacity_rps: Optional[float]
@@ -59,12 +64,13 @@ class Bottleneck(BaseModel):
 
 class Recommendation(BaseModel):
     code: str
-    params: dict
+    # Numbers and ids only: the frontend writes the wording (e.g. component_id, failed_components).
+    params: Dict[str, Union[str, float, List[str]]]
 
 
 class SimulationResult(BaseModel):
     engine_version: str
-    outcome: str
+    outcome: Outcome
     metrics: Metrics
     components: List[ComponentResult]
     bottlenecks: List[Bottleneck]
@@ -86,7 +92,7 @@ class RunSummary(BaseModel):
     architecture_id: str
     architecture_version_number: Optional[int]
     scenario: ScenarioUsed
-    outcome: str
+    outcome: Outcome
     success_rate: float
     created_at: datetime
 

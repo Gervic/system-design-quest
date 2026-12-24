@@ -19,7 +19,7 @@ export function run(over: Partial<Run> = {}, result: Partial<Run['result']> = {}
     result: {
       engine_version: '1.0.0',
       outcome: 'healthy',
-      metrics: { offered_rps: 300, successful_rps: 300, failed_rps: 0, success_rate: 1, database_queries_per_second: 300, cache_hit_fraction: null },
+      metrics: { offered_rps: 300, successful_rps: 300, failed_rps: 0, success_rate: 1, database_queries_per_second: 300, cache_hit_fraction: 0 },
       components: [comp('b1', 'browser', { capacity_rps: null, utilization: null }), comp('s1', 'api_server'), comp('d1', 'sql_database')],
       bottlenecks: [],
       recommendations: [{ code: 'design_handles_load', params: {} }],
@@ -37,7 +37,7 @@ export function overloadedRun(over: Partial<Run> = {}): Run {
     { outcome: 'failing', success_rate: 0.2, ...over },
     {
       outcome: 'failing',
-      metrics: { offered_rps: 300, successful_rps: 60, failed_rps: 240, success_rate: 0.2, database_queries_per_second: 60, cache_hit_fraction: null },
+      metrics: { offered_rps: 300, successful_rps: 60, failed_rps: 240, success_rate: 0.2, database_queries_per_second: 60, cache_hit_fraction: 0 },
       components: [
         comp('b1', 'browser', { capacity_rps: null, utilization: null }),
         comp('s1', 'api_server', { status: 'overloaded', capacity_rps: 60, offered_rps: 300, processed_rps: 60, dropped_rps: 240, utilization: 5, loss_cause: 'capacity' }),
