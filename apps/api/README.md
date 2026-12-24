@@ -36,9 +36,15 @@ app/
    cp ../.env.example .env
    ```
 
-4. Run migrations:
+4. Run migrations (the schema is managed only by Alembic):
    ```bash
    alembic upgrade head
+   ```
+
+   Optionally seed the initial track, missions and achievements. This also applies
+   pending migrations, and is safe to run more than once:
+   ```bash
+   python -m app.core.init_db
    ```
 
 5. Start the server:

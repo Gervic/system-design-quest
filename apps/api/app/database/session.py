@@ -23,7 +23,11 @@ def get_db():
 
 
 def create_tables():
-    """Create all database tables"""
+    """Create all tables directly from the models, bypassing Alembic.
+
+    Only for throwaway databases (e.g. tests). Real environments must use
+    app.database.migrations.run_migrations() so the schema stays versioned.
+    """
     Base.metadata.create_all(bind=engine)
 
 

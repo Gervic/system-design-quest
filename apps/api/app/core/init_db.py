@@ -2,14 +2,15 @@
 Database initialization and seeding utilities
 """
 import uuid
-from app.database import SessionLocal, create_tables
+from app.database import SessionLocal
+from app.database.migrations import run_migrations
 from app.core.models import (
     Track, Module, Mission, Achievement, Scenario, EvaluationRubric
 )
 
 def init_database():
-    """Initialize database with schema and basic seed data"""
-    create_tables()
+    """Apply Alembic migrations, then seed basic data if the database is empty."""
+    run_migrations()
     db = SessionLocal()
     
     try:
