@@ -1,13 +1,21 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CompleteMissionButton } from '@/components/CompleteMissionButton';
+import { CreateProjectButton } from '@/components/builder/CreateProjectButton';
 import { Link } from '@/i18n/routing';
+import { listProjects } from '@/lib/api/architecture';
 import { getMission, getMissions } from '@/lib/api/gamification';
 
 export const dynamic = 'force-dynamic';
 
 export default async function MissionPage({ params: { locale, id } }: { params: { locale: string; id: string } }) {
   setRequestLocale(locale);
-  const [mission, all, t] = await Promise.all([getMission(id, locale), getMissions(locale), getTranslations('missions')]);
+  const [mission, all, t, tb, projects] = await Promise.all([
+    getMission(id, locale),
+    getMissions(locale),
+    getTranslations('missions'),
+    getTranslations('builder'),
+    listProjects(locale),
+  ]);
   const slug = mission.slug;
   const title = t.has(`items.${slug}.title`) ? t(`items.${slug}.title`) : mission.title;
   const story = t.has(`items.${slug}.story`) ? t(`items.${slug}.story`) : null;
@@ -20,10 +28,13 @@ export default async function MissionPage({ params: { locale, id } }: { params: 
       const name = t.has(`items.${value}.title`) ? t(`items.${value}.title`) : (slugToTitle.get(value) ?? value);
       return t('requirement.prerequisite_mission', { value: name });
     }
+    if (type === 'build_architecture') return t('requirement.build_architecture');
     if (type === 'min_xp') return t('requirement.min_xp', { value });
     return t('requirement.unknown');
   };
 
+  const needsBuild = mission.requirements.some((r) => r.type === 'build_architecture');
+  const existingProject = projects.find((p) => p.mission_id === mission.id);
   const allMet = mission.requirements.every((r) => r.met);
   const canComplete = mission.status === 'available' && allMet;
 
@@ -54,6 +65,20 @@ export default async function MissionPage({ params: { locale, id } }: { params: 
             </li>
           ))}
         </ul>
+        {needsBuild && mission.status !== 'coming_soon' && (
+          <div className="pt-1">
+            {existingProject ? (
+              <Link
+                href={`/builder/${existingProject.id}`}
+                className="inline-block rounded-md border border-brand px-4 py-2 font-semibold text-brand hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                {tb('continueBuilding')}
+              </Link>
+            ) : (
+              <CreateProjectButton label={tb('buildForMission')} missionId={mission.id} missionSlug={mission.slug} primary={false} />
+            )}
+          </div>
+        )}
         {mission.requirements.some((r) => r.type === 'complete_lesson' && !r.met) && (
           <Link href="/learn" className="inline-block font-medium text-brand underline">
             {t('goToLessons')}

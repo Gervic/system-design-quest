@@ -7,12 +7,13 @@ from sqlalchemy.orm import Session
 from app.core.models import Mission, MissionProgress, Profile, User
 from app.core.utils import generate_id
 from app.modules.gamification import service as gamification
+from app.modules.architecture import service as architecture
 from app.modules.learning import service as learning
 from app.modules.missions import schemas
 
 # Requirement types. Unlock types gate access; completion types define what must be done.
 UNLOCK_TYPES = {"prerequisite_mission", "min_xp"}
-COMPLETION_TYPES = {"complete_lesson"}  # builder/simulation types arrive with Phases 4-5
+COMPLETION_TYPES = {"complete_lesson", "build_architecture"}  # simulation types arrive with Phase 5
 
 
 class NotFoundError(Exception):
@@ -34,6 +35,7 @@ class _Context:
             .filter(MissionProgress.user_id == user.id, MissionProgress.status == "completed")
         }
         self.completed_lessons: Set[str] = learning.completed_lesson_slugs(db, user.id)
+        self.built_architectures: Set[str] = architecture.satisfied_mission_slugs(db, user.id)
         self.total_xp: int = user.profile.total_xp or 0 if user.profile else 0
 
 
@@ -44,6 +46,8 @@ def _met(req_type: str, value: str, ctx: _Context) -> bool:
         return value.isdigit() and ctx.total_xp >= int(value)
     if req_type == "complete_lesson":
         return value in ctx.completed_lessons
+    if req_type == "build_architecture":
+        return value in ctx.built_architectures
     return False  # unknown requirement types are never satisfied
 
 

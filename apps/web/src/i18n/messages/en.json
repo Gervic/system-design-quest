@@ -156,7 +156,8 @@
       "complete_lesson": "Complete the lesson “{value}”",
       "prerequisite_mission": "Complete the mission “{value}”",
       "min_xp": "Reach {value} XP",
-      "unknown": "Meet a requirement that is not available yet"
+      "unknown": "Meet a requirement that is not available yet",
+      "build_architecture": "Build an architecture with a client, a server and a database"
     },
     "met": "Done",
     "notMet": "Not done yet",
@@ -199,7 +200,8 @@
     "lessons": {
       "client-server-database": "Client, Server and Database",
       "how-http-works": "How a web request works (HTTP)"
-    }
+    },
+    "goToBuilder": "Open the builder"
   },
   "progress": {
     "title": "My progress",
@@ -250,6 +252,169 @@
     "learn": "Lessons",
     "missions": "Missions",
     "progress": "My progress",
-    "label": "Main sections"
+    "label": "Main sections",
+    "builder": "Builder"
+  },
+  "builder": {
+    "nav": "Builder",
+    "title": "Architecture Builder",
+    "subtitle": "Design systems by connecting components. Your work is saved as versions you can come back to.",
+    "newProject": "New architecture",
+    "creating": "Creating…",
+    "defaultTitle": "My architecture",
+    "projects": "Your architectures",
+    "noProjects": "You haven't built anything yet. Create your first architecture!",
+    "open": "Open",
+    "version": "Version {n}",
+    "buildForMission": "Build your architecture",
+    "continueBuilding": "Continue building",
+    "back": "Back to architectures",
+    "guidedIntro": "Guided building: we started the architecture for you. Complete it by following the checklist.",
+    "palette": {
+      "title": "Components",
+      "add": "Add {name}",
+      "visualOnly": "Visual only: not part of the simulation yet."
+    },
+    "canvas": {
+      "label": "Architecture canvas",
+      "hint": "Drag components to arrange them. Connect two components by dragging from one handle to another, or use the “Connect to” control in the properties panel."
+    },
+    "properties": {
+      "title": "Properties",
+      "none": "Select a component to see and edit its properties.",
+      "description": "About this component",
+      "connectTo": "Connect to",
+      "connectPlaceholder": "Choose a component…",
+      "connect": "Add connection",
+      "noTargets": "No other component can receive a connection from this one.",
+      "delete": "Remove component",
+      "noConfig": "This component has no settings.",
+      "reset": "Selected: {name}"
+    },
+    "connectionRejected": {
+      "not_allowed": "{source} cannot connect to {target}.",
+      "duplicate": "These components are already connected.",
+      "self_loop": "A component cannot connect to itself.",
+      "unknown_node": "That component no longer exists."
+    },
+    "validation": {
+      "title": "Feedback",
+      "checking": "Checking…",
+      "allGood": "No problems found.",
+      "errors": "Problems to fix",
+      "warnings": "Suggestions",
+      "unavailable": "Couldn't check the architecture right now."
+    },
+    "rules": {
+      "title": "Mission checklist",
+      "has_client": "Add a client (a browser or a mobile app).",
+      "has_application_server": "Add a server that runs your application (API Server or Server).",
+      "has_database": "Add a database to store data.",
+      "client_reaches_database_through_server": "Connect them in order: client → server → database."
+    },
+    "save": {
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "All changes saved",
+      "unsaved": "Unsaved changes",
+      "error": "We couldn't save. Your changes are still here; try again.",
+      "invalid": "This architecture has problems that must be fixed before saving."
+    },
+    "text": {
+      "title": "Architecture in words",
+      "components": "Components",
+      "connections": "Connections",
+      "none": "No components yet.",
+      "noConnections": "No connections yet.",
+      "connects": "{source} → {target}"
+    },
+    "units": {
+      "requests_second": "requests/second",
+      "queries_second": "queries/second",
+      "fraction": "fraction (0 to 1)",
+      "messages": "messages",
+      "jobs_second": "jobs/second"
+    },
+    "config": {
+      "capacity_rps": "Capacity",
+      "capacity_qps": "Capacity",
+      "algorithm": "Algorithm",
+      "hit_ratio": "Cache hit ratio",
+      "max_queue_depth": "Maximum queue size",
+      "throughput_per_second": "Throughput"
+    },
+    "choices": {
+      "round_robin": "Round robin (take turns)",
+      "least_connections": "Least connections (pick the least busy)"
+    },
+    "issues": {
+      "empty_architecture": "The canvas is empty. Add a component to start.",
+      "disconnected_node": "This component is not connected to anything.",
+      "no_client": "There is no client yet. Who will use your system?",
+      "cycle_detected": "There is a loop in your connections. That is allowed, but make sure it is intentional.",
+      "visual_only_component": "{type} is for illustration only: it won't be part of the simulation yet.",
+      "unknown_component_type": "Unknown component type “{type}”.",
+      "duplicate_node_id": "Two components share the same id.",
+      "duplicate_edge_id": "Two connections share the same id.",
+      "edge_unknown_node": "A connection points to a component that does not exist.",
+      "self_loop": "A component cannot connect to itself.",
+      "duplicate_edge": "These two components are already connected.",
+      "connection_not_allowed": "{source_type} cannot connect to {target_type}.",
+      "unknown_config_field": "Unknown setting “{field}”.",
+      "invalid_config": "The setting “{field}” has an invalid value.",
+      "generic": "There is a problem with this architecture."
+    },
+    "errors": {
+      "unauthorized": "Your session expired. Please log in again.",
+      "invalid": "We couldn't process that. Please check the architecture and try again.",
+      "limit_reached": "You reached the limit of architectures. Remove one before creating another.",
+      "unavailable": "We couldn't reach the server. Please try again in a moment."
+    },
+    "components": {
+      "browser": {
+        "name": "Browser",
+        "description": "A web browser, like Chrome or Safari. It is a client: the program a person uses to ask a system for things."
+      },
+      "mobile_app": {
+        "name": "Mobile app",
+        "description": "An app on a phone. Like a browser, it is a client that sends requests to your system."
+      },
+      "internet": {
+        "name": "Internet",
+        "description": "The global network that carries requests from clients to servers and answers back."
+      },
+      "dns": {
+        "name": "DNS",
+        "description": "The internet's phone book: it turns a name like example.com into the address of a server."
+      },
+      "api_server": {
+        "name": "API Server",
+        "description": "A server program that receives requests, applies your application's rules and answers. “Capacity” is how many requests per second it can handle."
+      },
+      "server": {
+        "name": "Server",
+        "description": "A computer (or virtual machine) that runs programs and answers requests. It is shown here as a general-purpose machine."
+      },
+      "load_balancer": {
+        "name": "Load balancer",
+        "description": "Spreads incoming requests across several servers so none gets overwhelmed. Like a host sending guests to different waiters."
+      },
+      "sql_database": {
+        "name": "SQL database",
+        "description": "Organized storage for your data (users, orders…). It keeps information safe even if a server restarts. Its capacity is limited, so heavy traffic can slow it down."
+      },
+      "cache": {
+        "name": "Cache",
+        "description": "A fast, temporary memory for answers you give often. When the answer is there (a “hit”) the database is not bothered. The hit ratio says how often that happens."
+      },
+      "message_queue": {
+        "name": "Message queue",
+        "description": "A waiting line for tasks. A server drops a task in and moves on; a worker picks it up later."
+      },
+      "background_worker": {
+        "name": "Background worker",
+        "description": "A program that takes tasks from a queue and does slow work (sending emails, resizing images) away from the user's request."
+      }
+    }
   }
 }

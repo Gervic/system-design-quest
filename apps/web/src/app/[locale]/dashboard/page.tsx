@@ -42,7 +42,7 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
         </div>
       </dl>
       <nav aria-label={tn('label')} className="flex flex-wrap gap-3">
-        {(['learn', 'missions', 'progress'] as const).map((key, i) => (
+        {(['learn', 'missions', 'builder', 'progress'] as const).map((key, i) => (
           <Link
             key={key}
             href={`/${key}`}

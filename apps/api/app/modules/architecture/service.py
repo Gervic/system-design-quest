@@ -205,3 +205,24 @@ def save_project(db: Session, user: User, project_id: str, payload: schemas.Proj
 def delete_project(db: Session, user: User, project_id: str) -> None:
     db.delete(_owned(db, user, project_id))
     db.commit()
+
+
+def satisfied_mission_slugs(db: Session, user_id: str) -> set:
+    """Public helper for the missions module: slugs of missions whose architecture rules are met
+    by at least one of the user's projects (latest version, structurally valid)."""
+    satisfied = set()
+    for project in db.query(ArchitectureProject).filter_by(user_id=user_id):
+        version = _latest(db, project.id)
+        if version is None:
+            continue
+        try:
+            graph = ArchitectureGraph.model_validate(version.architecture)
+        except ValidationError:
+            continue
+        if has_errors(validate_graph(graph)):
+            continue
+        for slug in mission_rules.MISSION_RULES:
+            checks = mission_rules.check_mission(graph, slug)
+            if checks and all(c["met"] for c in checks):
+                satisfied.add(slug)
+    return satisfied

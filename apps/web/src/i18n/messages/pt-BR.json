@@ -156,7 +156,8 @@
       "complete_lesson": "Concluir a lição “{value}”",
       "prerequisite_mission": "Concluir a missão “{value}”",
       "min_xp": "Alcançar {value} XP",
-      "unknown": "Cumprir um requisito que ainda não está disponível"
+      "unknown": "Cumprir um requisito que ainda não está disponível",
+      "build_architecture": "Construir uma arquitetura com cliente, servidor e banco de dados"
     },
     "met": "Feito",
     "notMet": "Ainda não feito",
@@ -199,7 +200,8 @@
     "lessons": {
       "client-server-database": "Cliente, Servidor e Banco de Dados",
       "how-http-works": "Como funciona uma requisição web (HTTP)"
-    }
+    },
+    "goToBuilder": "Abrir o builder"
   },
   "progress": {
     "title": "Meu progresso",
@@ -250,6 +252,169 @@
     "learn": "Lições",
     "missions": "Missões",
     "progress": "Meu progresso",
-    "label": "Seções principais"
+    "label": "Seções principais",
+    "builder": "Builder"
+  },
+  "builder": {
+    "nav": "Builder",
+    "title": "Architecture Builder",
+    "subtitle": "Projete sistemas conectando componentes. Seu trabalho é salvo em versões às quais você pode voltar.",
+    "newProject": "Nova arquitetura",
+    "creating": "Criando…",
+    "defaultTitle": "Minha arquitetura",
+    "projects": "Suas arquiteturas",
+    "noProjects": "Você ainda não construiu nada. Crie sua primeira arquitetura!",
+    "open": "Abrir",
+    "version": "Versão {n}",
+    "buildForMission": "Construa sua arquitetura",
+    "continueBuilding": "Continuar construindo",
+    "back": "Voltar às arquiteturas",
+    "guidedIntro": "Construção guiada: já começamos a arquitetura para você. Complete-a seguindo a lista abaixo.",
+    "palette": {
+      "title": "Componentes",
+      "add": "Adicionar {name}",
+      "visualOnly": "Apenas visual: ainda não faz parte da simulação."
+    },
+    "canvas": {
+      "label": "Área da arquitetura",
+      "hint": "Arraste os componentes para organizá-los. Conecte dois componentes arrastando de uma alça até outra, ou use o controle “Conectar a” no painel de propriedades."
+    },
+    "properties": {
+      "title": "Propriedades",
+      "none": "Selecione um componente para ver e editar suas propriedades.",
+      "description": "Sobre este componente",
+      "connectTo": "Conectar a",
+      "connectPlaceholder": "Escolha um componente…",
+      "connect": "Adicionar conexão",
+      "noTargets": "Nenhum outro componente pode receber conexão deste.",
+      "delete": "Remover componente",
+      "noConfig": "Este componente não tem configurações.",
+      "reset": "Selecionado: {name}"
+    },
+    "connectionRejected": {
+      "not_allowed": "{source} não pode se conectar a {target}.",
+      "duplicate": "Estes componentes já estão conectados.",
+      "self_loop": "Um componente não pode se conectar a ele mesmo.",
+      "unknown_node": "Esse componente não existe mais."
+    },
+    "validation": {
+      "title": "Feedback",
+      "checking": "Verificando…",
+      "allGood": "Nenhum problema encontrado.",
+      "errors": "Problemas a corrigir",
+      "warnings": "Sugestões",
+      "unavailable": "Não foi possível verificar a arquitetura agora."
+    },
+    "rules": {
+      "title": "Lista da missão",
+      "has_client": "Adicione um cliente (um navegador ou um app de celular).",
+      "has_application_server": "Adicione um servidor que executa sua aplicação (API Server ou Servidor).",
+      "has_database": "Adicione um banco de dados para guardar os dados.",
+      "client_reaches_database_through_server": "Conecte-os na ordem: cliente → servidor → banco de dados."
+    },
+    "save": {
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saved": "Todas as alterações salvas",
+      "unsaved": "Alterações não salvas",
+      "error": "Não conseguimos salvar. Suas alterações continuam aqui; tente de novo.",
+      "invalid": "Esta arquitetura tem problemas que precisam ser corrigidos antes de salvar."
+    },
+    "text": {
+      "title": "Arquitetura em palavras",
+      "components": "Componentes",
+      "connections": "Conexões",
+      "none": "Ainda sem componentes.",
+      "noConnections": "Ainda sem conexões.",
+      "connects": "{source} → {target}"
+    },
+    "units": {
+      "requests_second": "requisições/segundo",
+      "queries_second": "consultas/segundo",
+      "fraction": "fração (de 0 a 1)",
+      "messages": "mensagens",
+      "jobs_second": "tarefas/segundo"
+    },
+    "config": {
+      "capacity_rps": "Capacidade",
+      "capacity_qps": "Capacidade",
+      "algorithm": "Algoritmo",
+      "hit_ratio": "Taxa de acerto do cache",
+      "max_queue_depth": "Tamanho máximo da fila",
+      "throughput_per_second": "Vazão"
+    },
+    "choices": {
+      "round_robin": "Rodízio (cada um na sua vez)",
+      "least_connections": "Menos conexões (escolhe o menos ocupado)"
+    },
+    "issues": {
+      "empty_architecture": "A área está vazia. Adicione um componente para começar.",
+      "disconnected_node": "Este componente não está conectado a nada.",
+      "no_client": "Ainda não há um cliente. Quem vai usar seu sistema?",
+      "cycle_detected": "Há um ciclo nas suas conexões. Isso é permitido, mas confira se é intencional.",
+      "visual_only_component": "{type} é apenas ilustrativo: ainda não faz parte da simulação.",
+      "unknown_component_type": "Tipo de componente desconhecido: “{type}”.",
+      "duplicate_node_id": "Dois componentes têm o mesmo id.",
+      "duplicate_edge_id": "Duas conexões têm o mesmo id.",
+      "edge_unknown_node": "Uma conexão aponta para um componente que não existe.",
+      "self_loop": "Um componente não pode se conectar a ele mesmo.",
+      "duplicate_edge": "Estes dois componentes já estão conectados.",
+      "connection_not_allowed": "{source_type} não pode se conectar a {target_type}.",
+      "unknown_config_field": "Configuração desconhecida: “{field}”.",
+      "invalid_config": "A configuração “{field}” tem um valor inválido.",
+      "generic": "Há um problema com esta arquitetura."
+    },
+    "errors": {
+      "unauthorized": "Sua sessão expirou. Entre novamente.",
+      "invalid": "Não foi possível processar. Confira a arquitetura e tente de novo.",
+      "limit_reached": "Você atingiu o limite de arquiteturas. Remova uma antes de criar outra.",
+      "unavailable": "Não conseguimos falar com o servidor. Tente novamente em instantes."
+    },
+    "components": {
+      "browser": {
+        "name": "Navegador",
+        "description": "Um navegador web, como Chrome ou Safari. É um cliente: o programa que uma pessoa usa para pedir coisas a um sistema."
+      },
+      "mobile_app": {
+        "name": "App de celular",
+        "description": "Um aplicativo no celular. Assim como o navegador, é um cliente que envia requisições ao seu sistema."
+      },
+      "internet": {
+        "name": "Internet",
+        "description": "A rede global que leva as requisições dos clientes até os servidores e traz as respostas de volta."
+      },
+      "dns": {
+        "name": "DNS",
+        "description": "A lista telefônica da internet: transforma um nome como exemplo.com no endereço de um servidor."
+      },
+      "api_server": {
+        "name": "API Server",
+        "description": "Um programa servidor que recebe requisições, aplica as regras da sua aplicação e responde. “Capacidade” é quantas requisições por segundo ele aguenta."
+      },
+      "server": {
+        "name": "Servidor",
+        "description": "Um computador (ou máquina virtual) que executa programas e responde requisições. Aqui aparece como uma máquina de uso geral."
+      },
+      "load_balancer": {
+        "name": "Balanceador de carga",
+        "description": "Distribui as requisições entre vários servidores para que nenhum fique sobrecarregado. Como um recepcionista que manda os clientes para garçons diferentes."
+      },
+      "sql_database": {
+        "name": "Banco de dados SQL",
+        "description": "Armazenamento organizado dos seus dados (usuários, pedidos…). Mantém as informações seguras mesmo se um servidor reiniciar. Sua capacidade é limitada, então muito tráfego pode deixá-lo lento."
+      },
+      "cache": {
+        "name": "Cache",
+        "description": "Uma memória rápida e temporária para respostas pedidas com frequência. Quando a resposta está lá (um “acerto”), o banco de dados nem é incomodado. A taxa de acerto diz com que frequência isso acontece."
+      },
+      "message_queue": {
+        "name": "Fila de mensagens",
+        "description": "Uma fila de espera para tarefas. O servidor deixa uma tarefa na fila e segue em frente; um worker a pega depois."
+      },
+      "background_worker": {
+        "name": "Worker em segundo plano",
+        "description": "Um programa que pega tarefas da fila e faz o trabalho lento (enviar e-mails, redimensionar imagens) longe da requisição do usuário."
+      }
+    }
   }
 }
