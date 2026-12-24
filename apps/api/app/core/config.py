@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        # The shared .env.example also holds frontend-only keys (API_URL, ...): ignore them here.
+        extra = "ignore"
 
 settings = Settings()
 
