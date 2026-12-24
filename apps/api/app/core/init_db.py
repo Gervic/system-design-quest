@@ -39,7 +39,13 @@ MISSION_REQUIREMENTS = {
         ("build_architecture", "handle-traffic"),
         ("simulation_passed", "handle-traffic"),
     ],
-    "make-it-faster": [("prerequisite_mission", "handle-traffic")],
+    "make-it-faster": [
+        ("prerequisite_mission", "handle-traffic"),
+        ("complete_lesson", "latency-and-bottlenecks"),
+        ("complete_lesson", "caching-basics"),
+        ("build_architecture", "make-it-faster"),
+        ("simulation_passed", "make-it-faster"),
+    ],
     "never-go-down": [("prerequisite_mission", "make-it-faster")],
 }
 

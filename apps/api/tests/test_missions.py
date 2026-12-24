@@ -1,3 +1,4 @@
+from app.core.seed_content import LESSONS
 from app.core.models import Mission, MissionProgress, XPEvent
 from tests.conftest import make_user
 
@@ -87,14 +88,14 @@ def test_complete_mission_rewards_once_and_updates_career(client, seeded):
 
     first = client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).json()
     again = client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).json()
-    assert (first["xp_awarded"], first["total_xp"]) == (150, 230)
+    assert (first["xp_awarded"], first["total_xp"]) == (150, 150 + 20 * len(LESSONS))
     assert "first_mission" in first["new_achievements"]
-    assert (again["xp_awarded"], again["total_xp"], again["new_achievements"]) == (0, 230, [])
+    assert (again["xp_awarded"], again["total_xp"], again["new_achievements"]) == (0, 150 + 20 * len(LESSONS), [])
     assert seeded.query(MissionProgress).count() == 1
     assert _missions(client, headers)["build-first-app"]["status"] == "completed"
 
     progress = client.get(f"{API}/profile/progress", headers=headers).json()
-    assert (progress["current_career_level"], progress["level"]) == ("junior_engineer", 3)
+    assert (progress["current_career_level"], progress["level"]) == ("junior_engineer", 1 + (150 + 20 * len(LESSONS)) // 100)
     types = [e["event_type"] for e in client.get(f"{API}/profile/xp-history", headers=headers).json()]
     assert types.count("mission_completed") == 1
 
@@ -281,3 +282,68 @@ def test_scaling_out_is_what_makes_the_growing_traffic_scenario_healthy(client, 
     two = _simulate(client, headers, _build_architecture(client, headers, _scaled_graph(servers=2)), "growing-traffic")
     assert one["result"]["outcome"] == "degraded" and one["result"]["metrics"]["success_rate"] < 0.99
     assert two["result"]["outcome"] == "healthy" and two["result"]["metrics"]["success_rate"] == 1.0
+
+
+# ---- Mission 4: Make It Faster ----
+def _cached_graph(hit_ratio=0.8, cache_on_both_servers=True):
+    graph = _scaled_graph(database_qps=500)  # the default-sized database is the bottleneck to solve
+    graph["nodes"].append({"id": "ca", "type": "cache", "position": {"x": 2, "y": 3}, "config": {"hit_ratio": hit_ratio}})
+    graph["edges"].append({"id": "c0", "source": "s0", "target": "ca"})
+    if cache_on_both_servers:
+        graph["edges"].append({"id": "c1", "source": "s1", "target": "ca"})
+    return graph
+
+
+def _finish_mission_3(client, headers):
+    _finish_mission_2(client, headers)
+    pid = _build_architecture(client, headers, _scaled_graph())
+    _simulate(client, headers, pid, "growing-traffic")
+    m3 = _missions(client, headers)["handle-traffic"]
+    assert client.post(f"{API}/missions/{m3['id']}/complete", headers=headers).status_code == 200
+
+
+def test_mission_4_needs_mission_3_lessons_a_cache_and_a_healthy_popular_pages_run(client, seeded):
+    headers = make_user(client)
+    m4 = _missions(client, headers)["make-it-faster"]
+    assert m4["status"] == "locked"
+    assert {(r["type"], r["value"]) for r in m4["requirements"]} == {
+        ("prerequisite_mission", "handle-traffic"), ("complete_lesson", "latency-and-bottlenecks"),
+        ("complete_lesson", "caching-basics"), ("build_architecture", "make-it-faster"),
+        ("simulation_passed", "make-it-faster"),
+    }
+
+    _finish_mission_3(client, headers)
+    m4 = _missions(client, headers)["make-it-faster"]
+    assert m4["status"] == "available"
+    met = _met(client, headers, "make-it-faster")
+    assert not met[("build_architecture", "make-it-faster")]  # the scaled design has no cache yet
+
+    pid = _build_architecture(client, headers, _cached_graph())
+    assert _met(client, headers, "make-it-faster")[("build_architecture", "make-it-faster")]
+    _simulate(client, headers, pid, "growing-traffic")  # another mission's scenario does not count
+    assert not _met(client, headers, "make-it-faster")[("simulation_passed", "make-it-faster")]
+    assert client.post(f"{API}/missions/{m4['id']}/complete", headers=headers).status_code == 409
+
+    _simulate(client, headers, pid, "popular-pages")
+    assert all(_met(client, headers, "make-it-faster").values())
+    first = client.post(f"{API}/missions/{m4['id']}/complete", headers=headers).json()
+    again = client.post(f"{API}/missions/{m4['id']}/complete", headers=headers).json()
+    assert (first["xp_awarded"], again["xp_awarded"]) == (180, 0)
+    assert seeded.query(MissionProgress).count() == 3
+
+
+def test_the_cache_is_what_removes_the_database_bottleneck(client, seeded):
+    headers = make_user(client)
+    run = lambda graph: _simulate(client, headers, _build_architecture(client, headers, graph), "popular-pages")["result"]
+
+    without = run(_scaled_graph(database_qps=500))
+    assert without["outcome"] == "failing"
+    assert any(b["component_type"] == "sql_database" for b in without["bottlenecks"])
+    assert any(r["code"] == "add_cache" for r in without["recommendations"])
+
+    both = run(_cached_graph())
+    assert both["outcome"] == "healthy" and both["metrics"]["database_queries_per_second"] == 300
+
+    # A cache that only one server uses leaves half of the traffic on the database; a poor hit ratio helps little.
+    assert run(_cached_graph(cache_on_both_servers=False))["outcome"] != "healthy"
+    assert run(_cached_graph(hit_ratio=0.5))["outcome"] != "healthy"

@@ -223,4 +223,126 @@ LESSONS = [
             },
         },
     },
+    {
+        "module": "infrastructure",
+        "slug": "latency-and-bottlenecks",
+        "order": 3,
+        "content": {
+            "en": {
+                "title": "Why is it slow? Latency and bottlenecks",
+                "objectives": [
+                    "Explain what latency is and why a system can be slow even when its servers are idle",
+                    "Find the bottleneck of a system: the part that limits everything else",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Fast for one person, slow for many"},
+                    {"type": "paragraph", "text": "An app can feel instant for one user and struggle when thousands arrive. To fix it, you first need to find out which part is holding everything back."},
+                    {"type": "glossary", "term": "Latency", "definition": "The time between sending a request and receiving the answer. Lower is better."},
+                    {"type": "glossary", "term": "Throughput", "definition": "How many requests a system completes per second."},
+                    {"type": "glossary", "term": "Bottleneck", "definition": "The component that limits the whole system because it is the first to reach its capacity."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of a motorway that narrows to one lane at a bridge. However wide the rest of the road is, the cars can only cross as fast as that bridge allows. It is only an analogy: in a system, the 'bridge' is a component such as a database."},
+                    {"type": "heading", "text": "The database is a common bottleneck"},
+                    {"type": "paragraph", "text": "Adding servers makes the application part faster, but all of them usually ask the same database. Every request that needs data becomes a query, and a database can answer only a limited number of queries per second."},
+                    {"type": "callout", "variant": "example", "text": "Two servers can handle 2,000 requests per second, but the database answers 500 queries per second. If every request needs one query, the system as a whole handles about 500 requests per second: the database is the bottleneck."},
+                    {"type": "callout", "variant": "note", "text": "The simulator in this app counts how many requests a system can serve, not how long each one takes. It will show you where the bottleneck is, but it does not measure latency."},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "What is a bottleneck?", "options": ["The component that limits the whole system", "The fastest part of the system", "A type of database"], "answer": 0, "explanation": "The bottleneck is the first part to reach its capacity, so it limits what the whole system can do."},
+                        {"text": "Two servers handle 2,000 requests per second, but the database answers only 500 queries per second and each request needs one query. Roughly how many requests per second can the system serve?", "options": ["About 500", "About 2,000", "About 2,500"], "answer": 0, "explanation": "The slowest part decides: with one query per request, the database caps the system at about 500 requests per second."},
+                        {"text": "Adding more application servers always makes the whole system faster.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "If the limit is somewhere else, like the database, more servers do not help."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "Por que está lento? Latência e gargalos",
+                "objectives": [
+                    "Explicar o que é latência e por que um sistema pode ficar lento mesmo com os servidores ociosos",
+                    "Encontrar o gargalo de um sistema: a parte que limita todo o resto",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Rápido para uma pessoa, lento para muitas"},
+                    {"type": "paragraph", "text": "Um app pode parecer instantâneo para um usuário e sofrer quando chegam milhares. Para resolver, primeiro é preciso descobrir qual parte está segurando todo o resto."},
+                    {"type": "glossary", "term": "Latência (latency)", "definition": "O tempo entre enviar uma requisição e receber a resposta. Quanto menor, melhor."},
+                    {"type": "glossary", "term": "Vazão (throughput)", "definition": "Quantas requisições um sistema conclui por segundo."},
+                    {"type": "glossary", "term": "Gargalo (bottleneck)", "definition": "O componente que limita o sistema inteiro porque é o primeiro a atingir a sua capacidade."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense em uma rodovia larga que afunila para uma pista só em uma ponte. Por mais larga que seja o resto da estrada, os carros só atravessam tão rápido quanto a ponte permite. É só uma analogia: em um sistema, a 'ponte' é um componente como o banco de dados."},
+                    {"type": "heading", "text": "O banco de dados é um gargalo comum"},
+                    {"type": "paragraph", "text": "Adicionar servidores deixa a parte da aplicação mais rápida, mas todos eles costumam consultar o mesmo banco de dados. Cada requisição que precisa de dados vira uma consulta, e um banco só consegue responder a um número limitado de consultas por segundo."},
+                    {"type": "callout", "variant": "example", "text": "Dois servidores atendem 2.000 requisições por segundo, mas o banco responde a 500 consultas por segundo. Se cada requisição precisa de uma consulta, o sistema todo atende cerca de 500 requisições por segundo: o banco é o gargalo."},
+                    {"type": "callout", "variant": "note", "text": "O simulador deste app conta quantas requisições um sistema consegue atender, não quanto tempo cada uma demora. Ele mostra onde está o gargalo, mas não mede a latência."},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "O que é um gargalo?", "options": ["O componente que limita o sistema inteiro", "A parte mais rápida do sistema", "Um tipo de banco de dados"], "answer": 0, "explanation": "O gargalo é a primeira parte a atingir a capacidade, então ele limita o que o sistema todo consegue fazer."},
+                        {"text": "Dois servidores atendem 2.000 requisições por segundo, mas o banco de dados responde a só 500 consultas por segundo e cada requisição precisa de uma consulta. Quantas requisições por segundo o sistema atende, aproximadamente?", "options": ["Cerca de 500", "Cerca de 2.000", "Cerca de 2.500"], "answer": 0, "explanation": "A parte mais lenta decide: com uma consulta por requisição, o banco limita o sistema a cerca de 500 requisições por segundo."},
+                        {"text": "Adicionar mais servidores de aplicação sempre deixa o sistema inteiro mais rápido.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "Se o limite está em outro lugar, como o banco de dados, mais servidores não ajudam."},
+                    ],
+                },
+            },
+        },
+    },
+    {
+        "module": "infrastructure",
+        "slug": "caching-basics",
+        "order": 4,
+        "content": {
+            "en": {
+                "title": "Caching: answering faster with a shortcut",
+                "objectives": [
+                    "Explain what a cache is and how it takes work away from the database",
+                    "Describe cache hits, misses and the hit ratio, and the trade-offs of caching",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Remember the answer instead of asking again"},
+                    {"type": "paragraph", "text": "Many requests ask for the same information, like a popular product page. Asking the database every time repeats the same work. A cache keeps recent answers in fast storage close to the application."},
+                    {"type": "glossary", "term": "Cache", "definition": "Fast, temporary storage that keeps copies of data that was requested recently or often."},
+                    {"type": "glossary", "term": "Cache hit", "definition": "The data was in the cache, so the answer comes back without touching the database."},
+                    {"type": "glossary", "term": "Cache miss", "definition": "The data was not in the cache, so the application asks the database."},
+                    {"type": "glossary", "term": "Hit ratio", "definition": "The fraction of requests that are cache hits. A ratio of 0.8 means 8 out of 10 requests are answered by the cache."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of a cook who keeps the most ordered ingredients on the counter instead of walking to the pantry each time. It is only an analogy: a cache is memory managed by software."},
+                    {"type": "callout", "variant": "example", "text": "The database can answer 500 queries per second and 1,500 requests arrive. With a cache that answers 80% of them, only 300 per second reach the database, which is within its limit."},
+                    {"type": "heading", "text": "What you give up"},
+                    {"type": "list", "items": ["Cached data can be out of date if the original changes.", "A cache costs memory and one more component to run and watch.", "The benefit depends on the hit ratio: a cache that rarely has the answer does little."]},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "What does a cache hit mean?", "options": ["The answer was found in the cache, without asking the database", "The cache stopped working", "The database was updated"], "answer": 0, "explanation": "A hit means the cache already had the data, so the database does not have to work."},
+                        {"text": "1,500 requests per second arrive and the cache has a hit ratio of 0.8. How many requests per second reach the database?", "options": ["300", "1,200", "1,500"], "answer": 0, "explanation": "20% of the requests are misses: 0.2 × 1,500 = 300 per second."},
+                        {"text": "Cached data is always identical to what is in the database.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "A cache holds copies, which can be out of date until they are refreshed."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "Cache: respondendo mais rápido com um atalho",
+                "objectives": [
+                    "Explicar o que é um cache e como ele tira trabalho do banco de dados",
+                    "Descrever acertos, erros e a taxa de acerto do cache, e as trocas de usar cache",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Lembrar a resposta em vez de perguntar de novo"},
+                    {"type": "paragraph", "text": "Muitas requisições pedem a mesma informação, como a página de um produto popular. Consultar o banco de dados toda vez repete o mesmo trabalho. Um cache guarda respostas recentes em um armazenamento rápido, perto da aplicação."},
+                    {"type": "glossary", "term": "Cache", "definition": "Armazenamento rápido e temporário que guarda cópias de dados pedidos há pouco tempo ou com frequência."},
+                    {"type": "glossary", "term": "Acerto de cache (cache hit)", "definition": "O dado estava no cache, então a resposta volta sem tocar no banco de dados."},
+                    {"type": "glossary", "term": "Erro de cache (cache miss)", "definition": "O dado não estava no cache, então a aplicação consulta o banco de dados."},
+                    {"type": "glossary", "term": "Taxa de acerto (hit ratio)", "definition": "A fração das requisições que são acertos de cache. Uma taxa de 0,8 significa que 8 de cada 10 requisições são respondidas pelo cache."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense em um cozinheiro que deixa os ingredientes mais pedidos na bancada, em vez de ir à despensa a cada vez. É só uma analogia: um cache é memória gerenciada por software."},
+                    {"type": "callout", "variant": "example", "text": "O banco de dados responde a 500 consultas por segundo e chegam 1.500 requisições. Com um cache que responde a 80% delas, só 300 por segundo chegam ao banco, o que está dentro do limite dele."},
+                    {"type": "heading", "text": "O que você abre mão"},
+                    {"type": "list", "items": ["Dados em cache podem ficar desatualizados se o original mudar.", "Um cache custa memória e mais um componente para operar e acompanhar.", "O benefício depende da taxa de acerto: um cache que raramente tem a resposta ajuda pouco."]},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "O que significa um acerto de cache (cache hit)?", "options": ["A resposta foi encontrada no cache, sem consultar o banco de dados", "O cache parou de funcionar", "O banco de dados foi atualizado"], "answer": 0, "explanation": "Um acerto significa que o cache já tinha o dado, então o banco de dados não precisa trabalhar."},
+                        {"text": "Chegam 1.500 requisições por segundo e o cache tem taxa de acerto de 0,8. Quantas requisições por segundo chegam ao banco de dados?", "options": ["300", "1.200", "1.500"], "answer": 0, "explanation": "20% das requisições são erros de cache: 0,2 × 1.500 = 300 por segundo."},
+                        {"text": "Os dados em cache são sempre idênticos aos que estão no banco de dados.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "O cache guarda cópias, que podem ficar desatualizadas até serem renovadas."},
+                    ],
+                },
+            },
+        },
+    },
 ]

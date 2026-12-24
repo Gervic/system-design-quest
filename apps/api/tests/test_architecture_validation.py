@@ -222,6 +222,55 @@ def test_scaling_rules_need_the_balancer_to_actually_sit_on_the_path():
     assert met3(split)["balancer_feeds_two_servers"] is False
 
 
+# ---- Mission 4 (Make It Faster): put a cache in front of the database ----
+def met4(g):
+    return {r["rule"]: r["met"] for r in check_mission(g, "make-it-faster")}
+
+
+def cached(extra_nodes=(), extra_edges=()):
+    return graph(
+        nodes=[node("c", "browser"), node("s", "api_server"), node("d", "sql_database"), node("ca", "cache"),
+               *extra_nodes],
+        edges=[edge("1", "c", "s"), edge("2", "s", "d"), edge("3", "s", "ca"), *extra_edges],
+    )
+
+
+def test_cache_rules_accept_different_valid_designs():
+    assert all(met4(cached()).values())
+    scaled_out = graph(
+        nodes=[node("m", "mobile_app"), node("lb", "load_balancer"), node("a1", "server"), node("a2", "api_server"),
+               node("d", "sql_database"), node("ca", "cache")],
+        edges=[edge("1", "m", "lb"), edge("2", "lb", "a1"), edge("3", "lb", "a2"), edge("4", "a1", "d"),
+               edge("5", "a2", "d"), edge("6", "a2", "ca")],
+    )
+    assert all(met4(scaled_out).values())
+
+
+def test_cache_rules_detect_a_missing_or_unused_cache():
+    no_cache = graph(
+        nodes=[node("c", "browser"), node("s", "api_server"), node("d", "sql_database")],
+        edges=[edge("1", "c", "s"), edge("2", "s", "d")],
+    )
+    result = met4(no_cache)
+    assert result["has_cache"] is False and result["server_uses_cache_and_database"] is False
+    assert result["client_reaches_database_through_server"] is True
+
+    # A cache exists but nothing asks it: not a working design.
+    unused = graph(
+        nodes=[node("c", "browser"), node("s", "api_server"), node("d", "sql_database"), node("ca", "cache")],
+        edges=[edge("1", "c", "s"), edge("2", "s", "d")],
+    )
+    assert met4(unused)["has_cache"] is True and met4(unused)["server_uses_cache_and_database"] is False
+
+    # The cache is wired to a server that no client can reach.
+    orphan = graph(
+        nodes=[node("c", "browser"), node("s", "api_server"), node("d", "sql_database"), node("o", "server"),
+               node("ca", "cache")],
+        edges=[edge("1", "c", "s"), edge("2", "s", "d"), edge("3", "o", "d"), edge("4", "o", "ca")],
+    )
+    assert met4(orphan)["server_uses_cache_and_database"] is False
+
+
 # ---- published contract stays in sync with the models ----
 def test_published_json_schema_matches_the_models():
     assert SCHEMA_PATH.read_text(encoding="utf-8") == dump(build_schema()), (

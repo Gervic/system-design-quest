@@ -156,6 +156,7 @@ def list_runs(db: Session, user: User, architecture_id: str, limit: int, offset:
 MISSION_SCENARIOS = {
     "build-first-app": "steady-traffic",
     "handle-traffic": "growing-traffic",
+    "make-it-faster": "popular-pages",
 }
 
 

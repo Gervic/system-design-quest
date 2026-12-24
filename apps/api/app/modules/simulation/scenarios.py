@@ -49,6 +49,11 @@ SCENARIOS = [
         "parameters": {"requests_per_second": 1500, "failures": []},
     },
     {
+        "slug": "popular-pages", "version": 1, "name": "Popular pages",
+        "description": "Many visitors ask for data at once: 1,500 requests per second, and each one needs information.",
+        "parameters": {"requests_per_second": 1500, "failures": []},
+    },
+    {
         "slug": "traffic-spike", "version": 1, "name": "Traffic spike",
         "description": "Sudden growth: ten times more requests per second than usual.",
         "parameters": {"requests_per_second": 3000, "failures": []},

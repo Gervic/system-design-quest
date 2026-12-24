@@ -48,6 +48,28 @@ def _reaches_database_through_balancer_and_app(graph: ArchitectureGraph) -> bool
     return _reaches_database_through(graph, {"load_balancer"}, _APP_TYPES)
 
 
+def _server_uses_cache_and_database(graph: ArchitectureGraph) -> bool:
+    """A server that a client can reach asks a cache first and the database for what the cache misses."""
+    types = {n.id: n.type for n in graph.nodes}
+    out: Dict[str, List[str]] = {n.id: [] for n in graph.nodes}
+    for e in graph.edges:
+        if e.source in out and e.target in types:
+            out[e.source].append(e.target)
+    reachable = {n for n, t in types.items() if t in CLIENT_TYPES}
+    queue = deque(reachable)
+    while queue:
+        for nxt in out[queue.popleft()]:
+            if nxt not in reachable:
+                reachable.add(nxt)
+                queue.append(nxt)
+    for node in reachable:
+        if types[node] in _APP_TYPES:
+            kinds = {types[t] for t in out[node]}
+            if {"cache", "sql_database"} <= kinds:
+                return True
+    return False
+
+
 def _count(graph: ArchitectureGraph, types) -> int:
     return sum(1 for n in graph.nodes if n.type in types)
 
@@ -80,6 +102,14 @@ MISSION_RULES = {
         "has_database": lambda g: _has(g, {"sql_database"}),
         "balancer_feeds_two_servers": _balancer_feeds_two_servers,
         "client_reaches_database_through_balancer": _reaches_database_through_balancer_and_app,
+    },
+    "make-it-faster": {
+        "has_client": lambda g: _has(g, CLIENT_TYPES),
+        "has_application_server": lambda g: _has(g, _APP_TYPES),
+        "has_database": lambda g: _has(g, {"sql_database"}),
+        "has_cache": lambda g: _has(g, {"cache"}),
+        "client_reaches_database_through_server": _reaches_database_through_app,
+        "server_uses_cache_and_database": _server_uses_cache_and_database,
     },
 }
 
