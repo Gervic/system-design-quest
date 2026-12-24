@@ -1,15 +1,11 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.declarative import declarative_base
-from app.core.config import settings
+from app.database.session import SessionLocal, engine, get_db, create_tables, drop_tables
+from app.core.models import Base
 
-engine = create_engine(settings.DATABASE_URL, echo=True)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+__all__ = [
+    "SessionLocal",
+    "engine",
+    "get_db",
+    "create_tables",
+    "drop_tables",
+    "Base",
+]
