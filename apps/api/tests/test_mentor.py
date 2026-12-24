@@ -5,7 +5,7 @@ from app.core.models import ArchitectureVersion, MentorMessage, MentorSession, M
 from app.modules.ai.mentor import intents, safety, service
 from app.modules.ai.mentor.focus import select_focus
 from app.modules.ai.providers.base import MentorContext, MentorReply, ProviderError, SimulationFacts
-from tests.conftest import make_user
+from tests.conftest import finish_mission_1, make_user
 from tests.test_missions import GOOD_GRAPH, _build_architecture, _complete_all_lessons, _missions, _simulate
 
 API = "/api/v1"
@@ -208,7 +208,7 @@ def test_prompt_injection_and_unsafe_requests_get_a_boundary_and_never_reach_the
 def test_the_mentor_never_changes_progress_or_learning_data(client, seeded, db_session):
     headers = make_user(client)
     mission = _missions(client, headers)["build-first-app"]
-    _complete_all_lessons(client, headers)
+    finish_mission_1(client, headers)  # missions are played in order
     pid = _build_architecture(client, headers)
     _simulate(client, headers, pid)  # everything met: completion is available but not done
 

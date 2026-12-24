@@ -9,9 +9,9 @@ from app.modules.architecture.graph import ArchitectureGraph
 _APP_TYPES = {"api_server", "server"}
 
 
-def _reaches_database_through(graph: ArchitectureGraph, *stages) -> bool:
-    """True when some path leads from a client to a database passing through at least one component
-    of each given stage (a set of component types), in any order."""
+def _reaches(graph: ArchitectureGraph, target_types, *stages) -> bool:
+    """True when some path leads from a client to a component of `target_types` passing through at least
+    one component of each given stage (a set of component types), in any order."""
     types = {n.id: n.type for n in graph.nodes}
     out: Dict[str, List[str]] = {n.id: [] for n in graph.nodes}
     for e in graph.edges:
@@ -30,7 +30,7 @@ def _reaches_database_through(graph: ArchitectureGraph, *stages) -> bool:
     seen = set(queue)
     while queue:
         node, flags = queue.popleft()
-        if types[node] == "sql_database" and flags == everything:
+        if types[node] in target_types and flags == everything:
             return True
         for nxt in out[node]:
             state = (nxt, passed(nxt, flags))
@@ -41,11 +41,15 @@ def _reaches_database_through(graph: ArchitectureGraph, *stages) -> bool:
 
 
 def _reaches_database_through_app(graph: ArchitectureGraph) -> bool:
-    return _reaches_database_through(graph, _APP_TYPES)
+    return _reaches(graph, {"sql_database"}, _APP_TYPES)
 
 
 def _reaches_database_through_balancer_and_app(graph: ArchitectureGraph) -> bool:
-    return _reaches_database_through(graph, {"load_balancer"}, _APP_TYPES)
+    return _reaches(graph, {"sql_database"}, {"load_balancer"}, _APP_TYPES)
+
+
+def _reaches_server_through_internet_and_dns(graph: ArchitectureGraph) -> bool:
+    return _reaches(graph, _APP_TYPES, {"internet"}, {"dns"})
 
 
 def _server_uses_cache_and_database(graph: ArchitectureGraph) -> bool:
@@ -89,6 +93,13 @@ def _has(graph: ArchitectureGraph, types) -> bool:
 
 # mission slug -> {rule id: predicate}
 MISSION_RULES = {
+    "how-internet-works": {
+        "has_client": lambda g: _has(g, CLIENT_TYPES),
+        "has_application_server": lambda g: _has(g, _APP_TYPES),
+        "has_internet": lambda g: _has(g, {"internet"}),
+        "has_dns": lambda g: _has(g, {"dns"}),
+        "client_reaches_server_through_internet_and_dns": _reaches_server_through_internet_and_dns,
+    },
     "build-first-app": {
         "has_client": lambda g: _has(g, CLIENT_TYPES),
         "has_application_server": lambda g: _has(g, _APP_TYPES),

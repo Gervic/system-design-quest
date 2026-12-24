@@ -1,6 +1,6 @@
 from app.core.seed_content import LESSONS
 from app.core.models import Mission, MissionProgress, XPEvent
-from tests.conftest import make_user
+from tests.conftest import finish_mission_1, make_user
 
 API = "/api/v1"
 
@@ -39,9 +39,13 @@ def _simulate(client, headers, pid, scenario="steady-traffic", **extra):
     return r.json()
 
 
+# XP earned before Mission 2 can be completed: every lesson plus Mission 1.
+XP_BEFORE_MISSION_2 = 100 + 20 * len(LESSONS)
+
+
 def _ready_for_completion(client, headers):
-    """Lessons done, a valid architecture built and the normal-traffic simulation passed."""
-    _complete_all_lessons(client, headers)
+    """Mission 1 done (it needs every lesson), a valid architecture built and the normal-traffic simulation passed."""
+    finish_mission_1(client, headers)
     pid = _build_architecture(client, headers)
     _simulate(client, headers, pid)
     return pid
@@ -55,13 +59,14 @@ def test_missions_require_auth(client, seeded):
 def test_initial_mission_states(client, seeded):
     ms = _missions(client, make_user(client))
     assert [m["order"] for m in ms.values()] == [1, 2, 3, 4, 5]
-    # Mission 02 has no unlock requirements: it is available as soon as it has playable content.
-    assert ms["build-first-app"]["status"] == "available"
-    # Missions without playable content are never completable.
-    assert ms["how-internet-works"]["status"] == "coming_soon"
-    assert ms["handle-traffic"]["status"] == "locked"  # playable, but needs "Build Your First App" first
+    # Missions are played in order: only Mission 1 is open, each other one needs the one before it.
+    assert ms["how-internet-works"]["status"] == "available"
+    for slug in ("build-first-app", "handle-traffic", "make-it-faster", "never-go-down"):
+        assert ms[slug]["status"] == "locked"
     reqs = ms["build-first-app"]["requirements"]
-    assert {(r["type"], r["met"]) for r in reqs} == {("complete_lesson", False), ("build_architecture", False), ("simulation_passed", False)}
+    assert {(r["type"], r["met"]) for r in reqs} == {
+        ("prerequisite_mission", False), ("complete_lesson", False), ("build_architecture", False), ("simulation_passed", False),
+    }
 
 
 def test_cannot_complete_before_requirements_are_met(client, seeded):
@@ -75,12 +80,12 @@ def test_cannot_complete_before_requirements_are_met(client, seeded):
 def test_complete_mission_rewards_once_and_updates_career(client, seeded):
     headers = make_user(client)
     mission = _missions(client, headers)["build-first-app"]
-    _complete_all_lessons(client, headers)
+    finish_mission_1(client, headers)
     # Lessons alone are not enough: the learner must also build a valid architecture.
     assert client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).status_code == 409
     pid = _build_architecture(client, headers)
     met = {r["type"]: r["met"] for r in _missions(client, headers)["build-first-app"]["requirements"]}
-    assert met == {"complete_lesson": True, "build_architecture": True, "simulation_passed": False}
+    assert met == {"prerequisite_mission": True, "complete_lesson": True, "build_architecture": True, "simulation_passed": False}
     assert client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).status_code == 409  # still must simulate
     _simulate(client, headers, pid)
     met = {r["type"]: r["met"] for r in _missions(client, headers)["build-first-app"]["requirements"]}
@@ -88,22 +93,31 @@ def test_complete_mission_rewards_once_and_updates_career(client, seeded):
 
     first = client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).json()
     again = client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).json()
-    assert (first["xp_awarded"], first["total_xp"]) == (150, 150 + 20 * len(LESSONS))
-    assert "first_mission" in first["new_achievements"]
-    assert (again["xp_awarded"], again["total_xp"], again["new_achievements"]) == (0, 150 + 20 * len(LESSONS), [])
-    assert seeded.query(MissionProgress).count() == 1
+    assert (first["xp_awarded"], first["total_xp"]) == (150, 150 + XP_BEFORE_MISSION_2)
+    assert "first_mission" not in first["new_achievements"]  # already earned with Mission 1
+    assert (again["xp_awarded"], again["total_xp"], again["new_achievements"]) == (0, 150 + XP_BEFORE_MISSION_2, [])
+    assert seeded.query(MissionProgress).count() == 2  # Mission 1 and Mission 2
     assert _missions(client, headers)["build-first-app"]["status"] == "completed"
 
     progress = client.get(f"{API}/profile/progress", headers=headers).json()
-    assert (progress["current_career_level"], progress["level"]) == ("junior_engineer", 1 + (150 + 20 * len(LESSONS)) // 100)
+    assert (progress["current_career_level"], progress["level"]) == ("junior_engineer", 1 + (150 + XP_BEFORE_MISSION_2) // 100)
     types = [e["event_type"] for e in client.get(f"{API}/profile/xp-history", headers=headers).json()]
-    assert types.count("mission_completed") == 1
+    assert types.count("mission_completed") == 2  # Mission 1 and Mission 2, each rewarded once
 
 
 def test_coming_soon_and_locked_missions_cannot_be_completed(client, seeded):
+    import uuid
+
     headers = make_user(client)
+    # No seeded mission is "coming soon" any more, so create one without playable content.
+    module_id = seeded.query(Mission).first().module_id
+    seeded.add(Mission(
+        id=str(uuid.uuid4()), module_id=module_id, slug="future-mission", title="Future", order=99, xp_reward=50, is_active=True,
+    ))
+    seeded.commit()
     ms = _missions(client, headers)
-    for slug in ("how-internet-works", "handle-traffic", "make-it-faster"):
+    assert ms["future-mission"]["status"] == "coming_soon"
+    for slug in ("future-mission", "how-internet-works", "handle-traffic", "make-it-faster"):
         assert client.post(f"{API}/missions/{ms[slug]['id']}/complete", headers=headers).status_code == 409
     assert seeded.query(XPEvent).count() == 0
 
@@ -139,7 +153,7 @@ def test_unknown_requirement_types_never_unlock(client, seeded):
 def test_an_incomplete_or_invalid_architecture_does_not_count(client, seeded):
     headers = make_user(client)
     mission = _missions(client, headers)["build-first-app"]
-    _complete_all_lessons(client, headers)
+    finish_mission_1(client, headers)
     partial = {**GOOD_GRAPH, "nodes": GOOD_GRAPH["nodes"][:2], "edges": GOOD_GRAPH["edges"][:1]}  # no database yet
     pid = _build_architecture(client, headers, partial)
     _simulate(client, headers, pid)  # a healthy run, but of an incomplete design
@@ -154,7 +168,7 @@ def test_an_incomplete_or_invalid_architecture_does_not_count(client, seeded):
 def test_only_a_healthy_normal_traffic_simulation_counts(client, seeded):
     headers = make_user(client)
     mission = _missions(client, headers)["build-first-app"]
-    _complete_all_lessons(client, headers)
+    finish_mission_1(client, headers)
     pid = _build_architecture(client, headers)
     complete = lambda: client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).status_code  # noqa: E731
     _simulate(client, headers, pid, "traffic-spike")  # a different scenario (and it fails)
@@ -177,7 +191,7 @@ def test_another_users_architecture_does_not_count(client, seeded):
     ana, bia = make_user(client, "ana"), make_user(client, "bia")
     ana_pid = _build_architecture(client, ana)
     _simulate(client, ana, ana_pid)
-    _complete_all_lessons(client, bia)
+    finish_mission_1(client, bia)
     _build_architecture(client, bia)  # bia built it too, but never ran the simulation
     mission = _missions(client, bia)["build-first-app"]
     assert client.post(f"{API}/missions/{mission['id']}/complete", headers=bia).status_code == 409
@@ -188,7 +202,7 @@ def test_progress_is_per_user_and_unknown_mission_is_404(client, seeded):
     mission = _missions(client, ana)["build-first-app"]
     _ready_for_completion(client, ana)
     assert client.post(f"{API}/missions/{mission['id']}/complete", headers=ana).status_code == 200
-    assert _missions(client, bia)["build-first-app"]["status"] == "available"
+    assert _missions(client, bia)["build-first-app"]["status"] == "locked"  # bia has not done Mission 1
     assert client.post(f"{API}/missions/{mission['id']}/complete", headers=bia).status_code == 409
     assert client.get(f"{API}/missions/nope", headers=ana).status_code == 404
     assert client.post(f"{API}/missions/nope/complete", headers=ana).status_code == 404
@@ -249,7 +263,7 @@ def test_mission_3_is_locked_until_mission_2_and_then_needs_lessons_design_and_s
     first = client.post(f"{API}/missions/{m3['id']}/complete", headers=headers).json()
     again = client.post(f"{API}/missions/{m3['id']}/complete", headers=headers).json()
     assert (first["xp_awarded"], again["xp_awarded"]) == (200, 0)
-    assert seeded.query(MissionProgress).count() == 2
+    assert seeded.query(MissionProgress).count() == 3
     assert _missions(client, headers)["handle-traffic"]["status"] == "completed"
 
 
@@ -329,7 +343,7 @@ def test_mission_4_needs_mission_3_lessons_a_cache_and_a_healthy_popular_pages_r
     first = client.post(f"{API}/missions/{m4['id']}/complete", headers=headers).json()
     again = client.post(f"{API}/missions/{m4['id']}/complete", headers=headers).json()
     assert (first["xp_awarded"], again["xp_awarded"]) == (180, 0)
-    assert seeded.query(MissionProgress).count() == 3
+    assert seeded.query(MissionProgress).count() == 4
 
 
 def test_the_cache_is_what_removes_the_database_bottleneck(client, seeded):
@@ -401,7 +415,7 @@ def test_mission_5_needs_spare_capacity_to_survive_a_server_failure(client, seed
     first = client.post(f"{API}/missions/{m5['id']}/complete", headers=headers).json()
     again = client.post(f"{API}/missions/{m5['id']}/complete", headers=headers).json()
     assert (first["xp_awarded"], again["xp_awarded"]) == (220, 0)
-    assert seeded.query(MissionProgress).count() == 4
+    assert seeded.query(MissionProgress).count() == 5
 
 
 def test_spare_capacity_can_also_come_from_bigger_servers(client, seeded):
@@ -411,3 +425,66 @@ def test_spare_capacity_can_also_come_from_bigger_servers(client, seeded):
     assert _simulate(client, headers, big, "peak-server-failure")["result"]["outcome"] == "healthy"
     one = _build_architecture(client, headers, _servers_graph(1))
     assert _simulate(client, headers, one, "peak-server-failure")["result"]["outcome"] == "failing"
+
+
+# ---- Mission 1: How the Internet Works ----
+def _internet_graph(order=("c", "i", "n", "s")):
+    nodes = {
+        "c": {"id": "c", "type": "browser", "position": {"x": 0, "y": 0}},
+        "i": {"id": "i", "type": "internet", "position": {"x": 1, "y": 0}},
+        "n": {"id": "n", "type": "dns", "position": {"x": 2, "y": 0}},
+        "s": {"id": "s", "type": "server", "position": {"x": 3, "y": 0}},
+    }
+    edges = [{"id": f"e{k}", "source": a, "target": b} for k, (a, b) in enumerate(zip(order, order[1:]))]
+    return {"schema_version": "1.0", "nodes": list(nodes.values()), "edges": edges}
+
+
+def test_mission_1_needs_three_lessons_and_a_route_through_the_internet_and_dns(client, seeded):
+    headers = make_user(client)
+    m1 = _missions(client, headers)["how-internet-works"]
+    assert {(r["type"], r["value"]) for r in m1["requirements"]} == {
+        ("complete_lesson", "what-is-the-internet"), ("complete_lesson", "ip-addresses-and-dns"),
+        ("complete_lesson", "how-http-works"), ("build_architecture", "how-internet-works"),
+    }
+    assert m1["status"] == "available"
+    assert client.post(f"{API}/missions/{m1['id']}/complete", headers=headers).status_code == 409
+
+    _complete_all_lessons(client, headers)
+    assert client.post(f"{API}/missions/{m1['id']}/complete", headers=headers).status_code == 409  # no design yet
+
+    # The client-server-database design of Mission 2 does not show the route through the internet and DNS.
+    _build_architecture(client, headers, GOOD_GRAPH)
+    assert not _met(client, headers, "how-internet-works")[("build_architecture", "how-internet-works")]
+    # Nor does a route that skips DNS (the internet connects straight to the server).
+    skip = _internet_graph()
+    skip["nodes"] = [n for n in skip["nodes"] if n["id"] != "n"]
+    skip["edges"] = [{"id": "e0", "source": "c", "target": "i"}, {"id": "e1", "source": "i", "target": "s"}]
+    _build_architecture(client, headers, skip)
+    assert not _met(client, headers, "how-internet-works")[("build_architecture", "how-internet-works")]
+
+    _build_architecture(client, headers, _internet_graph())
+    assert all(_met(client, headers, "how-internet-works").values())
+    first = client.post(f"{API}/missions/{m1['id']}/complete", headers=headers).json()
+    again = client.post(f"{API}/missions/{m1['id']}/complete", headers=headers).json()
+    assert (first["xp_awarded"], again["xp_awarded"]) == (100, 0)
+    # Mission 1 needs no simulation: completing it did not require one.
+    assert seeded.query(MissionProgress).count() == 1
+
+
+def test_missions_are_played_in_order_starting_with_mission_1(client, seeded):
+    headers = make_user(client)
+    m2 = _missions(client, headers)["build-first-app"]
+    assert m2["status"] == "locked"
+    assert ("prerequisite_mission", "how-internet-works") in {(r["type"], r["value"]) for r in m2["requirements"]}
+    # Even with its own lessons, design and simulation done, Mission 2 cannot be completed first.
+    _complete_all_lessons(client, headers)
+    pid = _build_architecture(client, headers)
+    _simulate(client, headers, pid)
+    assert client.post(f"{API}/missions/{m2['id']}/complete", headers=headers).status_code == 409
+    assert seeded.query(MissionProgress).count() == 0
+
+    _build_architecture(client, headers, _internet_graph())
+    m1 = _missions(client, headers)["how-internet-works"]
+    assert client.post(f"{API}/missions/{m1['id']}/complete", headers=headers).status_code == 200
+    assert _missions(client, headers)["build-first-app"]["status"] == "available"
+    assert client.post(f"{API}/missions/{m2['id']}/complete", headers=headers).status_code == 200

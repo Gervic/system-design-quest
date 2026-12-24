@@ -65,3 +65,31 @@ def make_user(client, name="ana", language="en"):
     assert client.post("/api/v1/auth/register", json=body).status_code == 201
     token = client.post("/api/v1/auth/login", json={"email": body["email"], "password": body["password"]}).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
+
+
+INTERNET_GRAPH = {
+    "schema_version": "1.0",
+    "nodes": [
+        {"id": "c", "type": "browser", "position": {"x": 0, "y": 0}},
+        {"id": "i", "type": "internet", "position": {"x": 1, "y": 0}},
+        {"id": "n", "type": "dns", "position": {"x": 2, "y": 0}},
+        {"id": "s", "type": "server", "position": {"x": 3, "y": 0}},
+    ],
+    "edges": [
+        {"id": "e0", "source": "c", "target": "i"},
+        {"id": "e1", "source": "i", "target": "n"},
+        {"id": "e2", "source": "n", "target": "s"},
+    ],
+}
+
+
+def finish_mission_1(client, headers):
+    """Missions are played in order: complete every lesson and Mission 1 (route through the internet and DNS)."""
+    api = "/api/v1"
+    for module in client.get(f"{api}/tracks", headers=headers).json()[0]["modules"]:
+        for lesson in module["lessons"]:
+            client.post(f"{api}/lessons/{lesson['id']}/complete", headers=headers)
+    r = client.post(f"{api}/architectures", headers=headers, json={"title": "Route", "architecture": INTERNET_GRAPH})
+    assert r.status_code == 201
+    m1 = next(m for m in client.get(f"{api}/missions", headers=headers).json() if m["slug"] == "how-internet-works")
+    assert client.post(f"{api}/missions/{m1['id']}/complete", headers=headers).status_code == 200

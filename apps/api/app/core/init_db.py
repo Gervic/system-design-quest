@@ -26,7 +26,14 @@ ACHIEVEMENTS = [
 # mission slug -> [(requirement type, value)]. Missions without completion requirements are
 # shown as "coming soon" until their content exists.
 MISSION_REQUIREMENTS = {
+    "how-internet-works": [
+        ("complete_lesson", "what-is-the-internet"),
+        ("complete_lesson", "ip-addresses-and-dns"),
+        ("complete_lesson", "how-http-works"),
+        ("build_architecture", "how-internet-works"),
+    ],
     "build-first-app": [
+        ("prerequisite_mission", "how-internet-works"),
         ("complete_lesson", "client-server-database"),
         ("complete_lesson", "how-http-works"),
         ("build_architecture", "build-first-app"),

@@ -465,4 +465,122 @@ LESSONS = [
             },
         },
     },
+    {
+        "module": "internet",
+        "slug": "what-is-the-internet",
+        "order": 1,
+        "content": {
+            "en": {
+                "title": "What is the internet?",
+                "objectives": [
+                    "Explain the internet as a network of connected networks",
+                    "Describe how a message travels between a client and a server in small pieces",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "A network of networks"},
+                    {"type": "paragraph", "text": "A network is a group of computers that can send messages to each other. The internet is the worldwide network that connects millions of these smaller networks: homes, companies, universities and data centers."},
+                    {"type": "glossary", "term": "Internet", "definition": "The global network of connected networks that lets any computer reach any other one that is connected to it."},
+                    {"type": "glossary", "term": "Packet", "definition": "A small piece of a message. Big messages are split into packets that travel separately and are put back together at the destination."},
+                    {"type": "glossary", "term": "Internet service provider (ISP)", "definition": "The company that connects your home or office network to the rest of the internet."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of the postal system: a letter goes through local post offices, sorting centers and trucks until it reaches the right address. It is only an analogy: on the internet the 'letters' are packets and the 'post offices' are routers, special devices that pass them along."},
+                    {"type": "heading", "text": "Who talks to whom"},
+                    {"type": "list", "items": ["A client (like your browser) asks for something.", "A server, a computer that is always on, answers.", "Packets cross many networks to get from one to the other, usually in a fraction of a second.", "The answer travels back the same way."]},
+                    {"type": "callout", "variant": "note", "text": "The internet is the network itself. The web, the pages you open in a browser, is only one of the things that run on top of it. Email and video calls use the internet too."},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "What is the internet?", "options": ["A worldwide network of connected networks", "A single very large computer", "Another name for the web browser"], "answer": 0, "explanation": "The internet connects many smaller networks so that computers can reach each other."},
+                        {"text": "What is a packet?", "options": ["A small piece of a message", "A type of server", "A program that shows web pages"], "answer": 0, "explanation": "Messages are split into packets that travel separately and are reassembled at the destination."},
+                        {"text": "The web and the internet are exactly the same thing.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "The web is one service that runs on the internet. Email and video calls use the internet without being the web."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "O que é a internet?",
+                "objectives": [
+                    "Explicar a internet como uma rede de redes conectadas",
+                    "Descrever como uma mensagem viaja entre um cliente e um servidor em pedacinhos",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Uma rede de redes"},
+                    {"type": "paragraph", "text": "Uma rede é um grupo de computadores que conseguem trocar mensagens. A internet é a rede mundial que conecta milhões dessas redes menores: casas, empresas, universidades e data centers."},
+                    {"type": "glossary", "term": "Internet", "definition": "A rede global de redes conectadas que permite a qualquer computador alcançar qualquer outro que esteja conectado a ela."},
+                    {"type": "glossary", "term": "Pacote (packet)", "definition": "Um pedacinho de uma mensagem. Mensagens grandes são divididas em pacotes que viajam separados e são remontados no destino."},
+                    {"type": "glossary", "term": "Provedor de internet (ISP)", "definition": "A empresa que conecta a rede da sua casa ou escritório ao resto da internet."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense no correio: uma carta passa por agências locais, centros de triagem e caminhões até chegar ao endereço certo. É só uma analogia: na internet as 'cartas' são pacotes e as 'agências' são roteadores (routers), equipamentos que repassam os pacotes."},
+                    {"type": "heading", "text": "Quem fala com quem"},
+                    {"type": "list", "items": ["Um cliente (como o seu navegador) pede alguma coisa.", "Um servidor, um computador que fica sempre ligado, responde.", "Os pacotes atravessam várias redes para ir de um ao outro, em geral em uma fração de segundo.", "A resposta volta pelo mesmo caminho."]},
+                    {"type": "callout", "variant": "note", "text": "A internet é a rede em si. A web, as páginas que você abre no navegador, é só uma das coisas que funcionam em cima dela. E-mail e chamadas de vídeo também usam a internet."},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "O que é a internet?", "options": ["Uma rede mundial de redes conectadas", "Um único computador gigante", "Outro nome para o navegador"], "answer": 0, "explanation": "A internet conecta muitas redes menores para que os computadores consigam se alcançar."},
+                        {"text": "O que é um pacote (packet)?", "options": ["Um pedacinho de uma mensagem", "Um tipo de servidor", "Um programa que mostra páginas da web"], "answer": 0, "explanation": "As mensagens são divididas em pacotes que viajam separados e são remontados no destino."},
+                        {"text": "A web e a internet são exatamente a mesma coisa.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "A web é um serviço que funciona na internet. E-mail e chamadas de vídeo usam a internet sem serem a web."},
+                    ],
+                },
+            },
+        },
+    },
+    {
+        "module": "internet",
+        "slug": "ip-addresses-and-dns",
+        "order": 2,
+        "content": {
+            "en": {
+                "title": "Addresses and names: IP and DNS",
+                "objectives": [
+                    "Explain what an IP address is and why computers need one",
+                    "Explain how DNS turns a name like example.com into an address",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Every computer needs an address"},
+                    {"type": "glossary", "term": "IP address", "definition": "A number that identifies a computer on a network, like 93.184.216.34. Packets use it to find their destination."},
+                    {"type": "paragraph", "text": "Numbers are good for computers and hard for people. Nobody wants to type 93.184.216.34 to open a website, so we use names instead."},
+                    {"type": "glossary", "term": "Domain name", "definition": "A name people can remember, like example.com, that stands for a server's address."},
+                    {"type": "glossary", "term": "DNS (Domain Name System)", "definition": "The internet's phone book: a distributed service that turns a domain name into the IP address of a server."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of your phone's contacts: you pick 'Ana' and the phone dials the number. DNS does the same: you type a name and it finds the number. It is only an analogy: DNS is a network of servers that answer these questions."},
+                    {"type": "heading", "text": "Opening a website"},
+                    {"type": "list", "items": ["You type example.com in the browser.", "The browser asks DNS: what is the IP address of example.com?", "DNS answers with the address.", "The browser sends its request to that address through the internet, and the server answers."]},
+                    {"type": "callout", "variant": "note", "text": "In the builder, DNS is drawn on the route between the internet and the server to show this lookup step. In reality the browser asks DNS first and then contacts the server directly."},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "What does DNS do?", "options": ["Turns a domain name into an IP address", "Stores the data of an app", "Makes a server faster"], "answer": 0, "explanation": "DNS is the phone book of the internet: it finds the address that belongs to a name."},
+                        {"text": "What is an IP address?", "options": ["A number that identifies a computer on a network", "A kind of web page", "A password"], "answer": 0, "explanation": "Packets use IP addresses to find where to go."},
+                        {"text": "The browser contacts the server first and asks DNS only afterwards.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "It needs the address first, so it asks DNS before contacting the server."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "Endereços e nomes: IP e DNS",
+                "objectives": [
+                    "Explicar o que é um endereço IP e por que os computadores precisam de um",
+                    "Explicar como o DNS transforma um nome como example.com em um endereço",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Todo computador precisa de um endereço"},
+                    {"type": "glossary", "term": "Endereço IP (IP address)", "definition": "Um número que identifica um computador em uma rede, como 93.184.216.34. Os pacotes usam esse número para achar o destino."},
+                    {"type": "paragraph", "text": "Números são bons para computadores e difíceis para pessoas. Ninguém quer digitar 93.184.216.34 para abrir um site, então usamos nomes."},
+                    {"type": "glossary", "term": "Nome de domínio (domain name)", "definition": "Um nome que as pessoas conseguem lembrar, como example.com, e que representa o endereço de um servidor."},
+                    {"type": "glossary", "term": "DNS (Domain Name System)", "definition": "A lista telefônica da internet: um serviço distribuído que transforma um nome de domínio no endereço IP de um servidor."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense nos contatos do celular: você escolhe 'Ana' e o telefone disca o número. O DNS faz o mesmo: você digita um nome e ele encontra o número. É só uma analogia: o DNS é uma rede de servidores que respondem a essas perguntas."},
+                    {"type": "heading", "text": "Abrindo um site"},
+                    {"type": "list", "items": ["Você digita example.com no navegador.", "O navegador pergunta ao DNS: qual é o endereço IP de example.com?", "O DNS responde com o endereço.", "O navegador envia o pedido a esse endereço pela internet, e o servidor responde."]},
+                    {"type": "callout", "variant": "note", "text": "No construtor, o DNS aparece no caminho entre a internet e o servidor para mostrar essa etapa de consulta. Na realidade, o navegador pergunta ao DNS primeiro e depois fala direto com o servidor."},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "O que o DNS faz?", "options": ["Transforma um nome de domínio em um endereço IP", "Guarda os dados de um app", "Deixa um servidor mais rápido"], "answer": 0, "explanation": "O DNS é a lista telefônica da internet: ele encontra o endereço que pertence a um nome."},
+                        {"text": "O que é um endereço IP?", "options": ["Um número que identifica um computador em uma rede", "Um tipo de página da web", "Uma senha"], "answer": 0, "explanation": "Os pacotes usam endereços IP para saber para onde ir."},
+                        {"text": "O navegador fala primeiro com o servidor e só depois pergunta ao DNS.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "Ele precisa do endereço antes, então pergunta ao DNS antes de falar com o servidor."},
+                    ],
+                },
+            },
+        },
+    },
 ]

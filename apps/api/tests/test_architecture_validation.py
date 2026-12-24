@@ -284,6 +284,34 @@ def test_redundancy_mission_uses_the_load_balancer_rules_of_scaling():
     assert result["has_load_balancer"] is False and result["has_two_application_servers"] is False
 
 
+# ---- Mission 1 (How the Internet Works): the route a request takes ----
+def met1(g):
+    return {r["rule"]: r["met"] for r in check_mission(g, "how-internet-works")}
+
+
+def route(*pairs, nodes=None):
+    nodes = nodes or [node("c", "browser"), node("i", "internet"), node("n", "dns"), node("s", "server")]
+    return graph(nodes=nodes, edges=[edge(str(k), a, b) for k, (a, b) in enumerate(pairs)])
+
+
+def test_internet_rules_accept_the_route_with_either_kind_of_client_and_server():
+    assert all(met1(route(("c", "i"), ("i", "n"), ("n", "s"))).values())
+    mobile = [node("c", "mobile_app"), node("i", "internet"), node("n", "dns"), node("s", "api_server")]
+    assert all(met1(route(("c", "i"), ("i", "n"), ("n", "s"), nodes=mobile)).values())
+
+
+def test_internet_rules_need_both_stops_on_the_route():
+    no_dns = route(("c", "i"), ("i", "s"))
+    result = met1(no_dns)
+    assert result["has_dns"] is True and result["client_reaches_server_through_internet_and_dns"] is False
+    no_internet = route(("c", "n"), ("n", "s"))
+    assert met1(no_internet)["client_reaches_server_through_internet_and_dns"] is False
+    unlinked = route(("c", "i"), ("i", "n"))
+    assert met1(unlinked)["client_reaches_server_through_internet_and_dns"] is False
+    missing = graph(nodes=[node("c", "browser"), node("s", "server")], edges=[edge("1", "c", "s")])
+    assert (met1(missing)["has_internet"], met1(missing)["has_dns"]) == (False, False)
+
+
 # ---- published contract stays in sync with the models ----
 def test_published_json_schema_matches_the_models():
     assert SCHEMA_PATH.read_text(encoding="utf-8") == dump(build_schema()), (
