@@ -19,5 +19,6 @@ export async function authedFetch<T>(path: string, init: RequestInit = {}): Prom
     return { ok: false, status: 0 };
   }
   if (!res.ok) return { ok: false, status: res.status, body: await res.json().catch(() => undefined) };
+  if (res.status === 204) return { ok: true, data: undefined as T }; // no content (e.g. DELETE)
   return { ok: true, data: (await res.json()) as T };
 }

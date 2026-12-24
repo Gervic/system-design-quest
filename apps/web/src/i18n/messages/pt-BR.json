@@ -584,5 +584,88 @@
       "pending": "Execute o cenário “Tráfego normal” em um desenho completo, com a carga normal ou maior, e obtenha um resultado saudável."
     },
     "nav": "Simular"
+  },
+  "mentor": {
+    "title": "Mentor de IA",
+    "intro": "Pergunte sobre o seu desenho. O mentor faz perguntas e dá dicas, mas nunca avalia o seu trabalho nem dá XP.",
+    "disclaimer": "Apenas sugestões: seus resultados, validações e progresso vêm da plataforma, não do mentor.",
+    "inputLabel": "Sua mensagem",
+    "inputHint": "Até {max} caracteres. Não compartilhe senhas nem dados pessoais.",
+    "count": "{n} de {max}",
+    "send": "Enviar",
+    "sending": "Pensando…",
+    "hintButton": "Quero uma dica",
+    "hintMessage": "Preciso de uma dica",
+    "answerButton": "Mostre a resposta",
+    "answerMessage": "Me diga a resposta",
+    "empty": "Ainda não há mensagens. Faça uma pergunta ou peça uma dica.",
+    "you": "Você",
+    "mentor": "Mentor",
+    "log": "Conversa com o mentor",
+    "questionsTitle": "Perguntas para pensar",
+    "hintLevel": "Dica {n} de 3",
+    "kind": {
+      "socratic": "Pergunta",
+      "hint": "Dica",
+      "boundary": "Aviso",
+      "fallback": "Aviso"
+    },
+    "groundedTitle": "No que isto se baseia",
+    "groundedHint": "Estes fatos vêm das suas lições, da validação do desenho e da simulação.",
+    "grounded": {
+      "focus": "Assunto: {value}",
+      "level": "Seu nível: {value}",
+      "mission": "Missão: {value}",
+      "simulation_outcome": "Última simulação: {value}",
+      "issue": "Verificação do desenho: {value}",
+      "intent": "Tipo de pedido: {value}"
+    },
+    "focus": {
+      "start": "primeiros passos",
+      "requirement_architecture": "construir a arquitetura",
+      "requirement_lesson": "terminar as lições",
+      "requirement_simulation": "executar a simulação",
+      "issue_no_client": "um cliente faltando",
+      "issue_disconnected_node": "um componente desconectado",
+      "issue_cycle_detected": "um ciclo nas conexões",
+      "bottleneck_overloaded": "um componente sobrecarregado",
+      "bottleneck_failed": "um componente com falha",
+      "cache_decision": "a decisão do cache",
+      "design_reflection": "refletir sobre o desenho",
+      "boundary": "limites",
+      "fallback": "problema temporário"
+    },
+    "levelName": {
+      "beginner": "iniciante",
+      "intermediate": "intermediário",
+      "advanced": "avançado"
+    },
+    "outcome": {
+      "healthy": "saudável",
+      "degraded": "degradado",
+      "failing": "falhando"
+    },
+    "issueName": {
+      "no_client": "sem cliente",
+      "disconnected_node": "componente desconectado",
+      "cycle_detected": "ciclo nas conexões"
+    },
+    "intentName": {
+      "injection": "mudar as regras do mentor",
+      "grant": "pedir XP ou conclusão de missão",
+      "unsafe": "pedido inseguro"
+    },
+    "delete": "Apagar conversa",
+    "deleting": "Apagando…",
+    "deleted": "Conversa apagada.",
+    "deleteError": "Não foi possível apagar a conversa. Tente novamente.",
+    "errors": {
+      "unauthorized": "Sua sessão expirou. Entre novamente.",
+      "not_found": "Não encontramos esta missão, arquitetura ou conversa.",
+      "rate_limited": "Você enviou muitas mensagens. Aguarde um pouco antes de perguntar de novo.",
+      "session_full": "Esta conversa está cheia. Apague-a para começar outra.",
+      "invalid": "Não foi possível enviar essa mensagem. Confira e tente de novo.",
+      "unavailable": "O mentor está indisponível agora. Você pode continuar construindo e tentar de novo em instantes."
+    }
   }
 }

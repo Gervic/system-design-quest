@@ -584,5 +584,88 @@
       "pending": "Run the “Normal traffic” scenario on a complete design, with the normal load or more, and get a healthy result."
     },
     "nav": "Simulate"
+  },
+  "mentor": {
+    "title": "AI Mentor",
+    "intro": "Ask about your design. The mentor asks questions and gives hints, but it never grades your work or gives XP.",
+    "disclaimer": "Suggestions only: your results, validation and progress come from the platform, not from the mentor.",
+    "inputLabel": "Your message",
+    "inputHint": "Up to {max} characters. Don't share passwords or personal data.",
+    "count": "{n} of {max}",
+    "send": "Send",
+    "sending": "Thinking…",
+    "hintButton": "Give me a hint",
+    "hintMessage": "I need a hint",
+    "answerButton": "Show me the answer",
+    "answerMessage": "Just tell me the answer",
+    "empty": "No messages yet. Ask a question, or ask for a hint.",
+    "you": "You",
+    "mentor": "Mentor",
+    "log": "Conversation with the mentor",
+    "questionsTitle": "Questions to think about",
+    "hintLevel": "Hint {n} of 3",
+    "kind": {
+      "socratic": "Question",
+      "hint": "Hint",
+      "boundary": "Note",
+      "fallback": "Notice"
+    },
+    "groundedTitle": "What this is based on",
+    "groundedHint": "These facts come from your lessons, design validation and simulation.",
+    "grounded": {
+      "focus": "Topic: {value}",
+      "level": "Your level: {value}",
+      "mission": "Mission: {value}",
+      "simulation_outcome": "Latest simulation: {value}",
+      "issue": "Design check: {value}",
+      "intent": "Request type: {value}"
+    },
+    "focus": {
+      "start": "getting started",
+      "requirement_architecture": "building the architecture",
+      "requirement_lesson": "finishing the lessons",
+      "requirement_simulation": "running the simulation",
+      "issue_no_client": "a missing client",
+      "issue_disconnected_node": "a disconnected component",
+      "issue_cycle_detected": "a loop in the connections",
+      "bottleneck_overloaded": "an overloaded component",
+      "bottleneck_failed": "a failed component",
+      "cache_decision": "the cache decision",
+      "design_reflection": "reflecting on the design",
+      "boundary": "boundaries",
+      "fallback": "temporary problem"
+    },
+    "levelName": {
+      "beginner": "beginner",
+      "intermediate": "intermediate",
+      "advanced": "advanced"
+    },
+    "outcome": {
+      "healthy": "healthy",
+      "degraded": "degraded",
+      "failing": "failing"
+    },
+    "issueName": {
+      "no_client": "no client",
+      "disconnected_node": "disconnected component",
+      "cycle_detected": "loop in connections"
+    },
+    "intentName": {
+      "injection": "changing the mentor's rules",
+      "grant": "asking for XP or mission completion",
+      "unsafe": "unsafe request"
+    },
+    "delete": "Delete conversation",
+    "deleting": "Deleting…",
+    "deleted": "Conversation deleted.",
+    "deleteError": "We couldn't delete the conversation. Try again.",
+    "errors": {
+      "unauthorized": "Your session expired. Please sign in again.",
+      "not_found": "We couldn't find this mission, architecture or conversation.",
+      "rate_limited": "You've sent many messages. Please wait a while before asking again.",
+      "session_full": "This conversation is full. Delete it to start a new one.",
+      "invalid": "We couldn't send that message. Check it and try again.",
+      "unavailable": "The mentor is unavailable right now. You can keep building and try again in a moment."
+    }
   }
 }

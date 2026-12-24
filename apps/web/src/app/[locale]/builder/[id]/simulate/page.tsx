@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { MentorPanel } from '@/components/mentor/MentorPanel';
 import { SimulationWorkspace } from '@/components/simulation/SimulationWorkspace';
 import { Link } from '@/i18n/routing';
 import { getProject } from '@/lib/api/architecture';
@@ -27,6 +28,7 @@ export default async function SimulatePage({ params: { locale, id } }: { params:
         <p className="mt-2 text-sm text-slate-700">{t('unsavedNote')}</p>
       </div>
       <SimulationWorkspace architectureId={id} scenarios={scenarios} history={history} />
+      <MentorPanel architectureId={project.id} missionId={project.mission_id} />
     </div>
   );
 }
