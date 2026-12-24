@@ -28,70 +28,123 @@ Learn System Design by building systems. This application teaches foundational c
 ```
 system-design-quest/
 ├── apps/
-│   ├── web/                 # Next.js frontend
-│   ├── api/                 # FastAPI backend
+│   ├── web/                 # Next.js frontend (App Router, next-intl, React Flow)
+│   │   └── e2e/             # Playwright end-to-end tests
+│   └── api/                 # FastAPI backend (modular monolith) + Alembic migrations
 ├── packages/
-│   └── contracts/           # Shared JSON schemas
-├── content/
+│   └── contracts/           # Generated JSON Schema of the architecture graph
+├── docs/adr/                # Architecture decision records
+├── content/                 # Curriculum folders (reserved; lessons are seeded from apps/api)
 ├── infrastructure/
 └── Plan.md                  # Full PRD v1.1
 ```
 
-## 🎮 Key Features (MVP Scope)
+Backend modules (`apps/api/app/modules`): `learning`, `missions`, `gamification`, `architecture`,
+`simulation` and `ai` (AI Mentor and content generation). See [CLAUDE.md](./CLAUDE.md) for the
+engineering rules and module boundaries.
 
-- **Learning Engine** — Multilingual lessons with interactive quizzes
-- **Gamification** — XP-based progression through career path missions
-- **Architecture Builder** — Visual canvas with drag-and-drop components
-- **Simulation Engine** — Test designs against traffic scenarios
-- **AI Mentor** — Socratic questioning for reflection
-- **Content Generation** — Powered by Anthropic Claude API
+## 🎮 What works today (MVP)
 
-## 📋 MVP Success Criteria
+- **Accounts** — register / log in; the language (`en`, `pt-BR`) is an explicit preference. The session
+  is an `httpOnly` cookie set by the Next.js server; the browser never sees the API token.
+- **Learning Engine** — localized lessons with server-graded quizzes.
+- **Gamification** — XP granted only by the backend, once per event (retry-safe), career levels and achievements.
+- **Missions** — the five Tech Foundations missions are defined. Mission 2 (“Build Your First App”) is fully
+  playable: two lessons, a valid architecture and a healthy simulation are all required.
+- **Architecture Builder** — React Flow canvas over a versioned, library-independent graph contract, with
+  backend validation, versioned saves and a text alternative to the diagram.
+- **Simulation Engine** — deterministic, LLM-free steady-state model with four scenarios (normal traffic,
+  traffic spike, server failure, database failure), bottleneck analysis and run comparison.
+- **AI Mentor** — Socratic hints grounded in the learner's own validation and simulation results. It never
+  grades, grants XP or unlocks missions. The default provider is rule based (no external service).
+- **Content generation** — admin-only workflow: Claude drafts a lesson, a deterministic validator checks it,
+  an editor approves and publishes. Nothing is published automatically.
 
-- [ ] User signup and language selection
-- [ ] Complete at least one lesson
-- [ ] XP and progress registration
-- [ ] Build architecture with visual components
-- [ ] Simulator runs 3+ scenarios and identifies bottlenecks
-- [ ] AI Mentor questions decisions contextually
-- [ ] Content generation via Anthropic works
-- [ ] Portuguese + English support
-- [ ] Automated tests cover main flows
+### Known limitations
+
+- Only Mission 2 is playable. The other four missions are listed but show as “coming soon”.
+- The Anthropic content adapter has been tested with fake clients only. A first real generation needs your own
+  `ANTHROPIC_API_KEY` and should be reviewed by hand.
+- The simulator is an educational model, not a benchmark. Its assumptions are listed with every result.
+- The mentor's conversation is not restored after a page reload (it is kept on the server).
+- Tested on Python 3.9 and Node 22 (CI). Other versions are untested.
 
 ## 🚀 Getting Started
 
-1. **Clone the repository**
+**Prerequisites:** Docker, Python 3.9+, Node.js 22 (see the note above), Git.
+
+1. **Clone and start PostgreSQL**
    ```bash
    git clone https://github.com/Gervic/system-design-quest.git
    cd system-design-quest
+   docker compose up -d postgres
    ```
 
-2. **Set up environment**
+2. **Configure the backend.** The API reads `apps/api/.env`; the example works as is for local development.
    ```bash
-   docker-compose up -d
+   cp .env.example apps/api/.env
    ```
+   Set a real `SECRET_KEY` outside local development (the API refuses the default in production).
+   `ANTHROPIC_API_KEY` is only needed for content generation.
 
-3. **Backend** (Python + FastAPI)
+3. **Backend** — create the schema with Alembic and seed the first track, lessons, missions and achievements
+   (safe to repeat):
    ```bash
    cd apps/api
    python -m venv venv && source venv/bin/activate
-   pip install -r requirements.txt && python -m uvicorn app.main:app --reload
+   pip install -r requirements.txt
+   python -m app.core.init_db
+   python -m uvicorn app.main:app --reload
    ```
 
-4. **Frontend** (Next.js)
+4. **Frontend** (in another terminal). The Next.js server reaches the API through `API_URL`
+   (default `http://localhost:8000`).
    ```bash
    cd apps/web
    npm install && npm run dev
    ```
 
-5. **Access**
-   - Frontend: http://localhost:3000
-   - API Docs: http://localhost:8000/docs
+5. **Open**
+   - App: http://localhost:3000/en (or `/pt-BR`)
+   - API docs: http://localhost:8000/docs
+
+### Editor / admin role
+
+The content workflow lives at `/en/admin/content` and is restricted to admins. The role can only be granted
+from the command line, never through the API. Register a user first, then:
+
+```bash
+cd apps/api && python scripts/make_admin.py you@example.com          # add --revoke to remove it
+```
+
+## 🧪 Tests and checks
+
+| What | Command (directory) |
+|------|---------------------|
+| Backend unit and API tests | `pytest` (`apps/api`) — SQLite in memory, fake AI providers, no network |
+| Frontend types / lint | `npm run type-check` and `npm run lint` (`apps/web`) |
+| Frontend unit and component tests | `npm test` (`apps/web`) |
+| Production build | `npm run build` (`apps/web`) |
+| End-to-end journey | `npm run test:e2e` (`apps/web`) |
+
+The end-to-end suite starts its own API (a fresh SQLite database, migrated and seeded) and the production
+build of the web app on ports 8100 and 3100, so it does not touch your development database. Set
+`E2E_PYTHON` to the Python that has the API requirements installed (for example `apps/api/venv/bin/python`).
+The first run needs the browser: `npx playwright install chromium`.
+
+If you change the architecture graph models, regenerate the contract with
+`python scripts/export_architecture_schema.py` in `apps/api` (a test fails when it is stale). Database changes
+need an Alembic migration (`alembic revision --autogenerate -m "..."`); a test fails when models and migrations drift.
+
+**CI** (GitHub Actions) runs on every push to `main` and every pull request: backend tests, migrations on
+PostgreSQL 16 (upgrade, drift check, downgrade), frontend checks and the end-to-end journey.
 
 ## 📖 Documentation
 
-- **[Plan.md](./Plan.md)** — Complete PRD with requirements and architecture
-- Full documentation coming soon
+- **[Plan.md](./Plan.md)** — complete PRD with requirements and roadmap
+- **[CLAUDE.md](./CLAUDE.md)** — engineering guidelines and module boundaries
+- **[docs/adr](./docs/adr)** — architecture decisions: AI Mentor provider neutrality, AI content workflow
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** — how to contribute
 
 ## 🤝 Contributing
 

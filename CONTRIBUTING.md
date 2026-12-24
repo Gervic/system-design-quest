@@ -6,8 +6,8 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ### Prerequisites
 - Docker & Docker Compose (for database and services)
-- Node.js 18+ (for frontend)
-- Python 3.11+ (for backend)
+- Node.js 22 (for frontend; the version CI uses)
+- Python 3.9+ (for backend; CI tests 3.9)
 - Git
 
 ### Quick Start
@@ -20,7 +20,8 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 2. **Start services with Docker Compose**
    ```bash
-   docker-compose up -d
+   docker compose up -d postgres
+   cp .env.example apps/api/.env
    ```
 
 3. **Backend Setup**
@@ -29,6 +30,7 @@ Thank you for your interest in contributing! This document provides guidelines f
    python -m venv venv
    source venv/bin/activate
    pip install -r requirements.txt
+   python -m app.core.init_db   # migrations + seed
    python -m uvicorn app.main:app --reload
    ```
 

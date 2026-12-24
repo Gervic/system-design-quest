@@ -33,7 +33,7 @@ app/
 
 3. Set up environment variables:
    ```bash
-   cp ../.env.example .env
+   cp ../../.env.example .env
    ```
 
 4. Run migrations (the schema is managed only by Alembic):
