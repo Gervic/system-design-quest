@@ -117,3 +117,8 @@ tmp/
 # Next.js generated
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+apps/api/.e2e.sqlite3
