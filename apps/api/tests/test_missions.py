@@ -347,3 +347,67 @@ def test_the_cache_is_what_removes_the_database_bottleneck(client, seeded):
     # A cache that only one server uses leaves half of the traffic on the database; a poor hit ratio helps little.
     assert run(_cached_graph(cache_on_both_servers=False))["outcome"] != "healthy"
     assert run(_cached_graph(hit_ratio=0.5))["outcome"] != "healthy"
+
+
+# ---- Mission 5: Never Go Down ----
+def _servers_graph(servers, capacity_rps=1000):
+    graph = _scaled_graph(servers=servers)
+    for n in graph["nodes"]:
+        if n["type"] == "api_server":
+            n["config"] = {"capacity_rps": capacity_rps}
+    return graph
+
+
+def _finish_mission_4(client, headers):
+    _finish_mission_3(client, headers)
+    pid = _build_architecture(client, headers, _cached_graph())
+    _simulate(client, headers, pid, "popular-pages")
+    m4 = _missions(client, headers)["make-it-faster"]
+    assert client.post(f"{API}/missions/{m4['id']}/complete", headers=headers).status_code == 200
+
+
+def test_mission_5_needs_spare_capacity_to_survive_a_server_failure(client, seeded):
+    headers = make_user(client)
+    m5 = _missions(client, headers)["never-go-down"]
+    assert m5["status"] == "locked"
+    assert {(r["type"], r["value"]) for r in m5["requirements"]} == {
+        ("prerequisite_mission", "make-it-faster"), ("complete_lesson", "redundancy-and-failover"),
+        ("complete_lesson", "availability-and-spare-capacity"), ("build_architecture", "never-go-down"),
+        ("simulation_passed", "never-go-down"),
+    }
+
+    _finish_mission_4(client, headers)
+    m5 = _missions(client, headers)["never-go-down"]
+    assert m5["status"] == "available"
+
+    # Two servers behind a balancer meet the structure, but one failure leaves too little capacity.
+    two = _build_architecture(client, headers, _servers_graph(2))
+    assert _met(client, headers, "never-go-down")[("build_architecture", "never-go-down")]
+    result = _simulate(client, headers, two, "peak-server-failure")["result"]
+    assert result["outcome"] == "degraded" and result["failed_components"] == ["s0"]
+    assert any(r["code"] == "add_application_servers" for r in result["recommendations"])
+    assert not _met(client, headers, "never-go-down")[("simulation_passed", "never-go-down")]
+    assert client.post(f"{API}/missions/{m5['id']}/complete", headers=headers).status_code == 409
+
+    # Another mission's scenario does not count, even when healthy.
+    three = _build_architecture(client, headers, _servers_graph(3))
+    _simulate(client, headers, three, "growing-traffic")
+    assert not _met(client, headers, "never-go-down")[("simulation_passed", "never-go-down")]
+
+    result = _simulate(client, headers, three, "peak-server-failure")["result"]
+    assert result["outcome"] == "healthy"
+    assert any(r["code"] == "failure_absorbed" for r in result["recommendations"])
+    assert all(_met(client, headers, "never-go-down").values())
+    first = client.post(f"{API}/missions/{m5['id']}/complete", headers=headers).json()
+    again = client.post(f"{API}/missions/{m5['id']}/complete", headers=headers).json()
+    assert (first["xp_awarded"], again["xp_awarded"]) == (220, 0)
+    assert seeded.query(MissionProgress).count() == 4
+
+
+def test_spare_capacity_can_also_come_from_bigger_servers(client, seeded):
+    """Several designs satisfy the same requirement: what matters is surviving the failure."""
+    headers = make_user(client)
+    big = _build_architecture(client, headers, _servers_graph(2, capacity_rps=2000))
+    assert _simulate(client, headers, big, "peak-server-failure")["result"]["outcome"] == "healthy"
+    one = _build_architecture(client, headers, _servers_graph(1))
+    assert _simulate(client, headers, one, "peak-server-failure")["result"]["outcome"] == "failing"

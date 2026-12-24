@@ -271,6 +271,19 @@ def test_cache_rules_detect_a_missing_or_unused_cache():
     assert met4(orphan)["server_uses_cache_and_database"] is False
 
 
+# ---- Mission 5 (Never Go Down): redundancy is structural, surviving the failure is simulated ----
+def test_redundancy_mission_uses_the_load_balancer_rules_of_scaling():
+    rules = {r["rule"] for r in check_mission(scaled(), "never-go-down")}
+    assert rules == {r["rule"] for r in check_mission(scaled(), "handle-traffic")}
+    assert all(r["met"] for r in check_mission(scaled(), "never-go-down"))
+    single = graph(
+        nodes=[node("c", "browser"), node("a1", "api_server"), node("d", "sql_database")],
+        edges=[edge("1", "c", "a1"), edge("2", "a1", "d")],
+    )
+    result = {r["rule"]: r["met"] for r in check_mission(single, "never-go-down")}
+    assert result["has_load_balancer"] is False and result["has_two_application_servers"] is False
+
+
 # ---- published contract stays in sync with the models ----
 def test_published_json_schema_matches_the_models():
     assert SCHEMA_PATH.read_text(encoding="utf-8") == dump(build_schema()), (

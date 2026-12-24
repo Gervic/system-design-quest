@@ -59,6 +59,11 @@ SCENARIOS = [
         "parameters": {"requests_per_second": 3000, "failures": []},
     },
     {
+        "slug": "peak-server-failure", "version": 1, "name": "Peak traffic with a server down",
+        "description": "Busy traffic (1,500 requests per second) and one application server stops working.",
+        "parameters": {"requests_per_second": 1500, "failures": [{"component_types": _APP, "count": 1}]},
+    },
+    {
         "slug": "server-failure", "version": 1, "name": "Application server failure",
         "description": "Normal traffic, but one application server stops working.",
         "parameters": {"requests_per_second": 300, "failures": [{"component_types": _APP, "count": 1}]},

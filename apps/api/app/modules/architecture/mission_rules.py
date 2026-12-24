@@ -113,6 +113,10 @@ MISSION_RULES = {
     },
 }
 
+# Mission 5 needs the same structure as Mission 3 (a load balancer in front of redundant servers). What is new
+# is not structural: the design must keep serving when a server fails, and the simulation decides that.
+MISSION_RULES["never-go-down"] = MISSION_RULES["handle-traffic"]
+
 
 def check_mission(graph: ArchitectureGraph, mission_slug: str) -> List[dict]:
     """Rule results for a mission. Unknown missions have no architecture rules."""

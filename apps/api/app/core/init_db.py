@@ -46,7 +46,13 @@ MISSION_REQUIREMENTS = {
         ("build_architecture", "make-it-faster"),
         ("simulation_passed", "make-it-faster"),
     ],
-    "never-go-down": [("prerequisite_mission", "make-it-faster")],
+    "never-go-down": [
+        ("prerequisite_mission", "make-it-faster"),
+        ("complete_lesson", "redundancy-and-failover"),
+        ("complete_lesson", "availability-and-spare-capacity"),
+        ("build_architecture", "never-go-down"),
+        ("simulation_passed", "never-go-down"),
+    ],
 }
 
 

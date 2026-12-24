@@ -345,4 +345,124 @@ LESSONS = [
             },
         },
     },
+    {
+        "module": "infrastructure",
+        "slug": "redundancy-and-failover",
+        "order": 5,
+        "content": {
+            "en": {
+                "title": "When something breaks: redundancy and failover",
+                "objectives": [
+                    "Explain what a single point of failure is and how redundancy removes it",
+                    "Describe failover: how a system keeps working when one component stops",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Everything fails sometimes"},
+                    {"type": "paragraph", "text": "Computers crash, disks fill up and networks drop. A reliable system is not one where nothing fails, but one that keeps working when something does."},
+                    {"type": "glossary", "term": "Single point of failure", "definition": "A component that, if it stops, takes the whole system down because nothing else can do its job."},
+                    {"type": "glossary", "term": "Redundancy", "definition": "Having more than one component able to do the same job, so another can take over if one fails."},
+                    {"type": "glossary", "term": "Failover", "definition": "Automatically moving the work from a component that failed to a healthy one."},
+                    {"type": "glossary", "term": "Health check", "definition": "A regular test a load balancer makes to know which servers are working, so it stops sending requests to a broken one."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of a building with a single lift: when it breaks, nobody gets upstairs. With two lifts, people use the other one. It is only an analogy: in a system, redundant components are copies running on different machines."},
+                    {"type": "heading", "text": "How a load balancer helps"},
+                    {"type": "list", "items": ["Several servers run the same application behind a load balancer.", "The load balancer checks which servers are healthy.", "If one server fails, the load balancer sends all requests to the others: that is failover.", "Clients notice nothing, as long as the others can take the extra work."]},
+                    {"type": "callout", "variant": "note", "text": "The load balancer and the database can be single points of failure too. Making them redundant needs extra techniques, such as replicas, that this course does not simulate yet."},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "What is a single point of failure?", "options": ["A component that takes the whole system down if it fails", "The only server that is working", "A very fast component"], "answer": 0, "explanation": "If nothing else can do its job, its failure stops the whole system."},
+                        {"text": "What is failover?", "options": ["Moving the work from a failed component to a healthy one", "Turning every server off", "Making a backup of a database each night"], "answer": 0, "explanation": "Failover means the work continues on a healthy component after another one fails."},
+                        {"text": "Running the application on a single, very powerful server removes the single point of failure.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "However powerful, one server is still one component that can fail."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "Quando algo quebra: redundância e failover",
+                "objectives": [
+                    "Explicar o que é um ponto único de falha e como a redundância o elimina",
+                    "Descrever o failover: como um sistema continua funcionando quando um componente para",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Tudo falha de vez em quando"},
+                    {"type": "paragraph", "text": "Computadores travam, discos enchem e redes caem. Um sistema confiável não é aquele em que nada falha, e sim o que continua funcionando quando algo falha."},
+                    {"type": "glossary", "term": "Ponto único de falha (single point of failure)", "definition": "Um componente que, se parar, derruba o sistema inteiro porque nada mais consegue fazer o trabalho dele."},
+                    {"type": "glossary", "term": "Redundância (redundancy)", "definition": "Ter mais de um componente capaz de fazer o mesmo trabalho, para que outro assuma se um falhar."},
+                    {"type": "glossary", "term": "Failover", "definition": "Passar automaticamente o trabalho de um componente que falhou para um saudável."},
+                    {"type": "glossary", "term": "Verificação de saúde (health check)", "definition": "Um teste regular que o balanceador de carga faz para saber quais servidores estão funcionando e deixar de enviar requisições a um que quebrou."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense em um prédio com um único elevador: quando ele quebra, ninguém sobe. Com dois elevadores, as pessoas usam o outro. É só uma analogia: em um sistema, os componentes redundantes são cópias rodando em máquinas diferentes."},
+                    {"type": "heading", "text": "Como o balanceador de carga ajuda"},
+                    {"type": "list", "items": ["Vários servidores executam a mesma aplicação atrás de um balanceador de carga.", "O balanceador verifica quais servidores estão saudáveis.", "Se um servidor falha, o balanceador envia todas as requisições aos outros: isso é failover.", "Os clientes não percebem nada, desde que os outros aguentem o trabalho extra."]},
+                    {"type": "callout", "variant": "note", "text": "O balanceador de carga e o banco de dados também podem ser pontos únicos de falha. Torná-los redundantes exige outras técnicas, como réplicas, que este curso ainda não simula."},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "O que é um ponto único de falha?", "options": ["Um componente que derruba o sistema inteiro se falhar", "O único servidor que está funcionando", "Um componente muito rápido"], "answer": 0, "explanation": "Se nada mais consegue fazer o trabalho dele, a falha dele para o sistema todo."},
+                        {"text": "O que é failover?", "options": ["Passar o trabalho de um componente que falhou para um saudável", "Desligar todos os servidores", "Fazer um backup do banco de dados toda noite"], "answer": 0, "explanation": "Failover significa que o trabalho continua em um componente saudável depois que outro falha."},
+                        {"text": "Executar a aplicação em um único servidor muito potente elimina o ponto único de falha.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "Por mais potente que seja, um servidor ainda é um único componente que pode falhar."},
+                    ],
+                },
+            },
+        },
+    },
+    {
+        "module": "infrastructure",
+        "slug": "availability-and-spare-capacity",
+        "order": 6,
+        "content": {
+            "en": {
+                "title": "Staying up: availability and spare capacity",
+                "objectives": [
+                    "Explain availability as the share of time (or requests) a system works",
+                    "Explain why redundancy only helps if the remaining components have spare capacity",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Measuring \"never down\""},
+                    {"type": "glossary", "term": "Availability", "definition": "The share of time a system works as expected, usually written as a percentage. 99% allows about 3.6 days of downtime a year; 99.9% allows about 8.8 hours."},
+                    {"type": "paragraph", "text": "Each extra 9 is much harder and more expensive to reach, so teams choose a target that fits what the product really needs."},
+                    {"type": "heading", "text": "Redundancy needs room to spare"},
+                    {"type": "paragraph", "text": "Having a second server is not enough. When one server fails, the others must be able to take its share of the work on top of their own."},
+                    {"type": "glossary", "term": "Spare capacity (N+1)", "definition": "Planning one more component than the load needs, so the system still copes after losing any single one."},
+                    {"type": "callout", "variant": "example", "text": "The app receives 1,500 requests per second and each server handles 1,000. Two servers look like enough, but if one fails the other must handle all 1,500 and loses 500. With three servers, losing one still leaves two, which can handle 2,000."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of a bus company that keeps one extra bus in the garage. When a bus breaks down, the spare keeps the route running. It is only an analogy: servers are programs, and spare capacity can also come from bigger machines."},
+                    {"type": "callout", "variant": "note", "text": "Spare capacity costs money while nothing is failing. Choosing how much to keep is a trade-off between cost and risk."},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "1,500 requests per second arrive and each server handles 1,000. Two servers share the work. One fails. What happens?", "options": ["The remaining server loses about 500 requests per second", "Everything keeps working with no loss", "The failed server's requests are saved for later"], "answer": 0, "explanation": "The remaining server must take all 1,500 but can only handle 1,000, so about 500 per second are lost."},
+                        {"text": "What does N+1 mean?", "options": ["Planning one more component than the load needs", "Having one server per user", "Adding one more database"], "answer": 0, "explanation": "N+1 keeps one spare component so the system copes even after losing one."},
+                        {"text": "Adding a second server is always enough to survive the failure of one server.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "Only if the remaining server has enough capacity for the whole load."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "Continuar no ar: disponibilidade e folga de capacidade",
+                "objectives": [
+                    "Explicar a disponibilidade como a parcela do tempo (ou das requisições) em que um sistema funciona",
+                    "Explicar por que a redundância só ajuda se os componentes restantes têm capacidade de sobra",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Medindo o \"nunca cair\""},
+                    {"type": "glossary", "term": "Disponibilidade (availability)", "definition": "A parcela do tempo em que um sistema funciona como esperado, normalmente escrita em porcentagem. 99% permite cerca de 3,6 dias fora do ar por ano; 99,9% permite cerca de 8,8 horas."},
+                    {"type": "paragraph", "text": "Cada 9 a mais é muito mais difícil e caro de alcançar, então as equipes escolhem uma meta que combine com o que o produto realmente precisa."},
+                    {"type": "heading", "text": "Redundância precisa de folga"},
+                    {"type": "paragraph", "text": "Ter um segundo servidor não basta. Quando um servidor falha, os outros precisam conseguir assumir a parte dele do trabalho além da própria."},
+                    {"type": "glossary", "term": "Folga de capacidade (N+1)", "definition": "Planejar um componente a mais do que a carga exige, para o sistema continuar aguentando depois de perder qualquer um deles."},
+                    {"type": "callout", "variant": "example", "text": "O app recebe 1.500 requisições por segundo e cada servidor atende 1.000. Dois servidores parecem suficientes, mas se um falhar o outro precisa atender todas as 1.500 e perde 500. Com três servidores, perder um ainda deixa dois, que atendem 2.000."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense em uma empresa de ônibus que mantém um ônibus extra na garagem. Quando um quebra, o reserva mantém a linha funcionando. É só uma analogia: servidores são programas, e a folga também pode vir de máquinas maiores."},
+                    {"type": "callout", "variant": "note", "text": "A folga de capacidade custa dinheiro enquanto nada está falhando. Escolher quanta manter é uma troca entre custo e risco."},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "Chegam 1.500 requisições por segundo e cada servidor atende 1.000. Dois servidores dividem o trabalho. Um falha. O que acontece?", "options": ["O servidor restante perde cerca de 500 requisições por segundo", "Tudo continua funcionando sem perda", "As requisições do servidor que falhou são guardadas para depois"], "answer": 0, "explanation": "O servidor restante precisa assumir as 1.500, mas só atende 1.000, então cerca de 500 por segundo se perdem."},
+                        {"text": "O que significa N+1?", "options": ["Planejar um componente a mais do que a carga exige", "Ter um servidor por usuário", "Adicionar mais um banco de dados"], "answer": 0, "explanation": "N+1 mantém um componente de reserva para o sistema aguentar mesmo depois de perder um."},
+                        {"text": "Adicionar um segundo servidor é sempre suficiente para sobreviver à falha de um servidor.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "Só se o servidor restante tiver capacidade para a carga inteira."},
+                    ],
+                },
+            },
+        },
+    },
 ]

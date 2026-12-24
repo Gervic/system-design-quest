@@ -157,6 +157,7 @@ MISSION_SCENARIOS = {
     "build-first-app": "steady-traffic",
     "handle-traffic": "growing-traffic",
     "make-it-faster": "popular-pages",
+    "never-go-down": "peak-server-failure",
 }
 
 
