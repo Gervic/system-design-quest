@@ -197,3 +197,29 @@ def passed_mission_slugs(db: Session, user_id: str) -> set:
             checked[vid] = satisfied
         passed |= checked[vid]
     return passed
+
+
+def latest_run_facts(db: Session, user: User, architecture_id: str) -> Optional[dict]:
+    """Public helper for the mentor: the newest run of one of the user's projects, reduced to codes
+    and numbers (no free text). Returns None when there is no run; other users' projects look missing."""
+    project = db.get(ArchitectureProject, architecture_id)
+    if project is None or project.user_id != user.id:
+        raise NotFoundError
+    run = (
+        db.query(SimulationRun).filter_by(architecture_id=architecture_id)
+        .order_by(SimulationRun.created_at.desc(), SimulationRun.id).first()
+    )
+    if run is None:
+        return None
+    data = run.results or {}
+    result = data.get("result", {})
+    return {
+        "scenario_slug": data.get("scenario", {}).get("slug"),
+        "outcome": result.get("outcome"),
+        "success_rate": result.get("metrics", {}).get("success_rate"),
+        "bottlenecks": [
+            {"kind": b.get("kind"), "component_type": b.get("component_type"), "loss_cause": b.get("loss_cause"), "primary": bool(b.get("primary"))}
+            for b in result.get("bottlenecks", [])
+        ],
+        "recommendation_codes": [r.get("code") for r in result.get("recommendations", [])],
+    }

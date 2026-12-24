@@ -22,6 +22,12 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
     ANTHROPIC_MODEL: str = os.getenv("ANTHROPIC_MODEL", "claude-opus-5-5")
     
+    # AI Mentor (provider-neutral; "rule_based" needs no external service)
+    MENTOR_PROVIDER: str = os.getenv("MENTOR_PROVIDER", "rule_based")
+    MENTOR_MAX_MESSAGES_PER_HOUR: int = int(os.getenv("MENTOR_MAX_MESSAGES_PER_HOUR", "30"))
+    MENTOR_MAX_MESSAGES_PER_SESSION: int = 100
+    MENTOR_HISTORY_TURNS: int = 6
+
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:8000"]
     
