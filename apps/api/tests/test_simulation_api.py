@@ -39,10 +39,11 @@ def test_endpoints_require_auth(client, seeded):
 
 def test_scenarios_are_listed_in_a_stable_order(client, seeded):
     body = client.get(f"{API}/scenarios", headers=make_user(client)).json()
-    assert [s["slug"] for s in body] == ["steady-traffic", "traffic-spike", "server-failure", "database-failure"]
-    spike = body[1]
+    assert [s["slug"] for s in body] == ["steady-traffic", "growing-traffic", "traffic-spike", "server-failure", "database-failure"]
+    growing, spike = body[1], body[2]
+    assert (growing["requests_per_second"], growing["failure_count"], growing["version"]) == (1500, 0, 1)
     assert (spike["requests_per_second"], spike["failure_count"], spike["version"]) == (3000, 0, 1)
-    assert body[2]["failure_count"] == 1
+    assert body[3]["failure_count"] == 1
 
 
 def test_steady_traffic_is_healthy_and_the_result_is_explained(client, seeded):
@@ -190,7 +191,7 @@ def test_running_a_simulation_unlocks_the_simulator_achievement(client, seeded):
 
 def test_scenario_sync_is_idempotent_and_applies_new_versions(seeded, monkeypatch):
     sim_service.sync_scenarios(seeded)
-    assert seeded.query(Scenario).filter(Scenario.slug.isnot(None)).count() == 4
+    assert seeded.query(Scenario).filter(Scenario.slug.isnot(None)).count() == 5
     bumped = copy.deepcopy(scenario_defs.SCENARIOS)
     bumped[0].update(version=2, name="Steady traffic (v2)")
     bumped[0]["parameters"]["requests_per_second"] = 450
@@ -198,7 +199,7 @@ def test_scenario_sync_is_idempotent_and_applies_new_versions(seeded, monkeypatc
     sim_service.sync_scenarios(seeded)
     row = seeded.query(Scenario).filter_by(slug="steady-traffic").one()
     assert (row.version, row.name, row.parameters["requests_per_second"]) == (2, "Steady traffic (v2)", 450)
-    assert seeded.query(Scenario).filter(Scenario.slug.isnot(None)).count() == 4
+    assert seeded.query(Scenario).filter(Scenario.slug.isnot(None)).count() == 5
 
 
 def test_scenario_definitions_reject_unknown_component_types_and_bad_loads():

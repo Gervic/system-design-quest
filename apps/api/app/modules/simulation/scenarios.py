@@ -44,6 +44,11 @@ SCENARIOS = [
         "parameters": {"requests_per_second": 300, "failures": []},
     },
     {
+        "slug": "growing-traffic", "version": 1, "name": "Growing traffic",
+        "description": "The app became popular: five times more requests per second than usual.",
+        "parameters": {"requests_per_second": 1500, "failures": []},
+    },
+    {
         "slug": "traffic-spike", "version": 1, "name": "Traffic spike",
         "description": "Sudden growth: ten times more requests per second than usual.",
         "parameters": {"requests_per_second": 3000, "failures": []},

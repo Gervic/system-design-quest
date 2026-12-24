@@ -50,7 +50,7 @@ def test_xp_history_is_paginated_bounded_and_private(client, seeded):
         client.post(f"{API}/lessons/{lesson['id']}/complete", headers=ana)
 
     history = client.get(f"{API}/profile/xp-history", headers=ana).json()
-    assert len(history) == 2 and all(e["event_type"] == "lesson_completed" and e["xp_amount"] == 20 for e in history)
+    assert len(history) == len(lessons) and all(e["event_type"] == "lesson_completed" and e["xp_amount"] == 20 for e in history)
     assert len(client.get(f"{API}/profile/xp-history?limit=1", headers=ana).json()) == 1
     assert len(client.get(f"{API}/profile/xp-history?limit=1&offset=1", headers=ana).json()) == 1
     assert client.get(f"{API}/profile/xp-history?limit=500", headers=ana).status_code == 422

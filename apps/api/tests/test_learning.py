@@ -46,7 +46,10 @@ def test_endpoints_require_auth(client, seeded):
 def test_tracks_are_localized_with_status(client, seeded):
     en = make_user(client, "ana", "en")
     pt = make_user(client, "bia", "pt-BR")
-    assert {l["title"] for l in _lessons(client, en)} == {"Client, Server and Database", "How a web request works (HTTP)"}
+    assert {l["title"] for l in _lessons(client, en)} == {
+        "Client, Server and Database", "How a web request works (HTTP)",
+        "When more people arrive: scaling", "Load balancers: sharing the work",
+    }
     assert "Cliente, Servidor e Banco de Dados" in {l["title"] for l in _lessons(client, pt)}
     assert all(l["status"] == "not_started" for l in _lessons(client, en))
 
@@ -181,7 +184,7 @@ def test_progress_is_isolated_per_user(client, seeded):
 
     a = client.get(f"{API}/profile/progress", headers=ana).json()
     b = client.get(f"{API}/profile/progress", headers=bia).json()
-    assert (a["total_xp"], a["lessons_completed"], a["lessons_total"]) == (50, 1, 2)
+    assert (a["total_xp"], a["lessons_completed"], a["lessons_total"]) == (50, 1, 4)
     assert a["completed_lesson_ids"] == [lesson["id"]] and a["passed_quiz_ids"] == [quiz["id"]]
     assert (b["total_xp"], b["lessons_completed"], b["passed_quiz_ids"]) == (0, 0, [])
     assert _first_lesson(client, bia)["status"] == "not_started"

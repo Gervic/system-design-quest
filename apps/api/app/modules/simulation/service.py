@@ -152,34 +152,40 @@ def list_runs(db: Session, user: User, architecture_id: str, limit: int, offset:
     return [schemas.RunSummary(**_summary(r, _version_number(db, r))) for r in runs]
 
 
-# The scenario a design must handle to "pass" a mission: normal traffic, at no less than its default load.
-PASSING_SCENARIO = "steady-traffic"
+# The scenario a design must handle to "pass" each mission (at no less than the scenario's default load).
+MISSION_SCENARIOS = {
+    "build-first-app": "steady-traffic",
+    "handle-traffic": "growing-traffic",
+}
 
 
 def passed_mission_slugs(db: Session, user_id: str) -> set:
     """Public helper for the missions module: slugs of missions for which the user has a run that
-    (1) used the passing scenario at its full default load, (2) ended healthy, and (3) was made
+    (1) used the mission's scenario at its full default load, (2) ended healthy, and (3) was made
     on an architecture version that satisfies the mission's architecture rules."""
     from app.modules.architecture import mission_rules
     from app.modules.architecture.graph import ArchitectureGraph
     from pydantic import ValidationError
 
-    scenario = db.query(Scenario).filter_by(slug=PASSING_SCENARIO).first()
-    if scenario is None:
+    scenarios = {s.slug: s for s in db.query(Scenario).filter(Scenario.slug.in_(set(MISSION_SCENARIOS.values())))}
+    by_id = {s.id: slug for slug, s in scenarios.items()}
+    if not by_id:
         return set()
-    minimum = ScenarioParams.model_validate(scenario.parameters).requests_per_second
+    minimum = {slug: ScenarioParams.model_validate(s.parameters).requests_per_second for slug, s in scenarios.items()}
     runs = (
         db.query(SimulationRun)
         .join(ArchitectureProject, ArchitectureProject.id == SimulationRun.architecture_id)
-        .filter(ArchitectureProject.user_id == user_id, SimulationRun.scenario_id == scenario.id)
+        .filter(ArchitectureProject.user_id == user_id, SimulationRun.scenario_id.in_(list(by_id)))
         .all()
     )
-    passed, checked = set(), {}
+    passed = set()
+    checked = {}  # architecture version id -> missions whose architecture rules it satisfies
     for run in runs:
         data = run.results or {}
         if data.get("result", {}).get("outcome") != "healthy":
             continue
-        if data.get("scenario", {}).get("requests_per_second", 0) < minimum:
+        scenario_slug = by_id[run.scenario_id]
+        if data.get("scenario", {}).get("requests_per_second", 0) < minimum[scenario_slug]:
             continue
         vid = run.architecture_version_id
         if vid not in checked:
@@ -195,7 +201,7 @@ def passed_mission_slugs(db: Session, user_id: str) -> set:
                 except ValidationError:
                     pass
             checked[vid] = satisfied
-        passed |= checked[vid]
+        passed |= {slug for slug in checked[vid] if MISSION_SCENARIOS.get(slug) == scenario_slug}
     return passed
 
 

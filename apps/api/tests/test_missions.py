@@ -58,7 +58,7 @@ def test_initial_mission_states(client, seeded):
     assert ms["build-first-app"]["status"] == "available"
     # Missions without playable content are never completable.
     assert ms["how-internet-works"]["status"] == "coming_soon"
-    assert ms["handle-traffic"]["status"] == "coming_soon"
+    assert ms["handle-traffic"]["status"] == "locked"  # playable, but needs "Build Your First App" first
     reqs = ms["build-first-app"]["requirements"]
     assert {(r["type"], r["met"]) for r in reqs} == {("complete_lesson", False), ("build_architecture", False), ("simulation_passed", False)}
 
@@ -87,14 +87,14 @@ def test_complete_mission_rewards_once_and_updates_career(client, seeded):
 
     first = client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).json()
     again = client.post(f"{API}/missions/{mission['id']}/complete", headers=headers).json()
-    assert (first["xp_awarded"], first["total_xp"]) == (150, 190)
+    assert (first["xp_awarded"], first["total_xp"]) == (150, 230)
     assert "first_mission" in first["new_achievements"]
-    assert (again["xp_awarded"], again["total_xp"], again["new_achievements"]) == (0, 190, [])
+    assert (again["xp_awarded"], again["total_xp"], again["new_achievements"]) == (0, 230, [])
     assert seeded.query(MissionProgress).count() == 1
     assert _missions(client, headers)["build-first-app"]["status"] == "completed"
 
     progress = client.get(f"{API}/profile/progress", headers=headers).json()
-    assert (progress["current_career_level"], progress["level"]) == ("junior_engineer", 2)
+    assert (progress["current_career_level"], progress["level"]) == ("junior_engineer", 3)
     types = [e["event_type"] for e in client.get(f"{API}/profile/xp-history", headers=headers).json()]
     assert types.count("mission_completed") == 1
 
@@ -102,7 +102,7 @@ def test_complete_mission_rewards_once_and_updates_career(client, seeded):
 def test_coming_soon_and_locked_missions_cannot_be_completed(client, seeded):
     headers = make_user(client)
     ms = _missions(client, headers)
-    for slug in ("how-internet-works", "handle-traffic"):
+    for slug in ("how-internet-works", "handle-traffic", "make-it-faster"):
         assert client.post(f"{API}/missions/{ms[slug]['id']}/complete", headers=headers).status_code == 409
     assert seeded.query(XPEvent).count() == 0
 
@@ -191,3 +191,93 @@ def test_progress_is_per_user_and_unknown_mission_is_404(client, seeded):
     assert client.post(f"{API}/missions/{mission['id']}/complete", headers=bia).status_code == 409
     assert client.get(f"{API}/missions/nope", headers=ana).status_code == 404
     assert client.post(f"{API}/missions/nope/complete", headers=ana).status_code == 404
+
+
+# ---- Mission 3: Handle the Traffic ----
+def _scaled_graph(database_qps=5000, servers=2):
+    nodes = [
+        {"id": "c", "type": "browser", "position": {"x": 0, "y": 0}},
+        {"id": "lb", "type": "load_balancer", "position": {"x": 1, "y": 0}},
+        {"id": "d", "type": "sql_database", "position": {"x": 3, "y": 0}, "config": {"capacity_qps": database_qps}},
+    ]
+    edges = [{"id": "e0", "source": "c", "target": "lb"}]
+    for i in range(servers):
+        nodes.append({"id": f"s{i}", "type": "api_server", "position": {"x": 2, "y": i}})
+        edges += [{"id": f"a{i}", "source": "lb", "target": f"s{i}"}, {"id": f"b{i}", "source": f"s{i}", "target": "d"}]
+    return {"schema_version": "1.0", "nodes": nodes, "edges": edges}
+
+
+def _finish_mission_2(client, headers):
+    _ready_for_completion(client, headers)
+    m2 = _missions(client, headers)["build-first-app"]
+    assert client.post(f"{API}/missions/{m2['id']}/complete", headers=headers).status_code == 200
+
+
+def _met(client, headers, slug):
+    return {(r["type"], r["value"]): r["met"] for r in _missions(client, headers)[slug]["requirements"]}
+
+
+def test_mission_3_is_locked_until_mission_2_and_then_needs_lessons_design_and_simulation(client, seeded):
+    headers = make_user(client)
+    m3 = _missions(client, headers)["handle-traffic"]
+    assert m3["status"] == "locked"
+    assert {(r["type"], r["value"]) for r in m3["requirements"]} == {
+        ("prerequisite_mission", "build-first-app"), ("complete_lesson", "scaling-up-and-out"),
+        ("complete_lesson", "load-balancer-basics"), ("build_architecture", "handle-traffic"),
+        ("simulation_passed", "handle-traffic"),
+    }
+
+    _finish_mission_2(client, headers)
+    m3 = _missions(client, headers)["handle-traffic"]
+    assert m3["status"] == "available"
+    met = _met(client, headers, "handle-traffic")
+    assert met[("complete_lesson", "load-balancer-basics")] and met[("prerequisite_mission", "build-first-app")]
+    # The basic client-server-database design from mission 2 is not enough here.
+    assert not met[("build_architecture", "handle-traffic")] and not met[("simulation_passed", "handle-traffic")]
+    assert client.post(f"{API}/missions/{m3['id']}/complete", headers=headers).status_code == 409
+
+    pid = _build_architecture(client, headers, _scaled_graph())
+    assert _met(client, headers, "handle-traffic")[("build_architecture", "handle-traffic")]
+    # Normal traffic is the wrong scenario for this mission: it does not count.
+    _simulate(client, headers, pid, "steady-traffic")
+    assert not _met(client, headers, "handle-traffic")[("simulation_passed", "handle-traffic")]
+    assert client.post(f"{API}/missions/{m3['id']}/complete", headers=headers).status_code == 409
+
+    _simulate(client, headers, pid, "growing-traffic")
+    assert all(_met(client, headers, "handle-traffic").values())
+    first = client.post(f"{API}/missions/{m3['id']}/complete", headers=headers).json()
+    again = client.post(f"{API}/missions/{m3['id']}/complete", headers=headers).json()
+    assert (first["xp_awarded"], again["xp_awarded"]) == (200, 0)
+    assert seeded.query(MissionProgress).count() == 2
+    assert _missions(client, headers)["handle-traffic"]["status"] == "completed"
+
+
+def test_mission_3_needs_a_healthy_run_on_a_design_that_scales(client, seeded):
+    headers = make_user(client)
+    _finish_mission_2(client, headers)
+
+    # Right structure, but the small default database cannot take the traffic: the run is not healthy.
+    weak_db = _build_architecture(client, headers, _scaled_graph(database_qps=500))
+    run = _simulate(client, headers, weak_db, "growing-traffic")
+    assert run["result"]["outcome"] != "healthy"
+    assert not _met(client, headers, "handle-traffic")[("simulation_passed", "handle-traffic")]
+
+    # A healthy run of a design that does not satisfy the mission's rules (one server) does not count either.
+    single = _build_architecture(client, headers, GOOD_GRAPH)
+    _simulate(client, headers, single, "growing-traffic")
+    assert not _met(client, headers, "handle-traffic")[("simulation_passed", "handle-traffic")]
+
+    # A lower load than the scenario's default does not count.
+    ok = _build_architecture(client, headers, _scaled_graph())
+    _simulate(client, headers, ok, "growing-traffic", requests_per_second=100)
+    assert not _met(client, headers, "handle-traffic")[("simulation_passed", "handle-traffic")]
+    _simulate(client, headers, ok, "growing-traffic")
+    assert _met(client, headers, "handle-traffic")[("simulation_passed", "handle-traffic")]
+
+
+def test_scaling_out_is_what_makes_the_growing_traffic_scenario_healthy(client, seeded):
+    headers = make_user(client)
+    one = _simulate(client, headers, _build_architecture(client, headers, _scaled_graph(servers=1)), "growing-traffic")
+    two = _simulate(client, headers, _build_architecture(client, headers, _scaled_graph(servers=2)), "growing-traffic")
+    assert one["result"]["outcome"] == "degraded" and one["result"]["metrics"]["success_rate"] < 0.99
+    assert two["result"]["outcome"] == "healthy" and two["result"]["metrics"]["success_rate"] == 1.0

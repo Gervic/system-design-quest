@@ -20,5 +20,5 @@ def test_init_database_migrates_and_seeds_idempotently(tmp_path, monkeypatch):
         assert db.query(Track).count() == 1
         assert db.query(Mission).count() == 5
         assert db.query(Achievement).count() == 6
-        assert db.query(Lesson).count() == 2
-        assert db.query(Quiz).count() == 4  # one per lesson and language
+        assert db.query(Lesson).count() == 4
+        assert db.query(Quiz).count() == 8  # one per lesson and language

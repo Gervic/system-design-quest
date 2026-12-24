@@ -107,4 +107,120 @@ LESSONS = [
             },
         },
     },
+    {
+        "module": "infrastructure",
+        "slug": "scaling-up-and-out",
+        "order": 1,
+        "content": {
+            "en": {
+                "title": "When more people arrive: scaling",
+                "objectives": [
+                    "Explain what happens when a server receives more requests than it can handle",
+                    "Tell apart vertical scaling (a bigger machine) and horizontal scaling (more machines)",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "One server has a limit"},
+                    {"type": "paragraph", "text": "Every server can answer only so many requests each second. When more people arrive than that, the extra requests wait or fail, and users see slow pages or errors."},
+                    {"type": "glossary", "term": "Capacity", "definition": "How many requests per second a component can handle. Above its capacity, a component is overloaded."},
+                    {"type": "glossary", "term": "Scalability", "definition": "The ability of a system to keep working well as the number of users grows."},
+                    {"type": "heading", "text": "Two ways to grow"},
+                    {"type": "glossary", "term": "Vertical scaling (scaling up)", "definition": "Replacing a server with a more powerful one: more processor, more memory. It is simple, but there is a limit to how big one machine can be, and if it fails everything stops."},
+                    {"type": "glossary", "term": "Horizontal scaling (scaling out)", "definition": "Adding more servers that do the same job, so the work is shared. It can grow much further and survives the loss of one server, but needs a way to share the requests among them."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of a shop with a single cashier. You can hire a faster cashier (scaling up) or open more checkout lines (scaling out). It is only an analogy: servers are programs running on computers."},
+                    {"type": "callout", "variant": "example", "text": "If one server handles 1,000 requests per second and 1,500 arrive, a third of them is lost. Two identical servers sharing the work handle 2,000 per second, so all 1,500 are served."},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "A server handles 1,000 requests per second and 1,500 arrive. What happens to the extra requests?", "options": ["They are lost or delayed", "The server gets faster", "They are saved for later automatically"], "answer": 0, "explanation": "Above its capacity a server cannot answer everything, so some requests fail or wait."},
+                        {"text": "Which option is horizontal scaling?", "options": ["Replacing the server with a more powerful one", "Adding more servers that share the work"], "answer": 1, "explanation": "Horizontal scaling means more machines doing the same job. A more powerful machine is vertical scaling."},
+                        {"text": "With vertical scaling, one very powerful server removes the risk of the system stopping if that server fails.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "A single server is still a single point of failure, however powerful it is. More servers help with that too."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "Quando chegam mais pessoas: escalabilidade",
+                "objectives": [
+                    "Explicar o que acontece quando um servidor recebe mais requisições do que aguenta",
+                    "Diferenciar escalabilidade vertical (uma máquina maior) e horizontal (mais máquinas)",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Um servidor tem limite"},
+                    {"type": "paragraph", "text": "Cada servidor só consegue responder a um certo número de requisições por segundo. Quando chegam mais pessoas do que isso, as requisições extras esperam ou falham, e os usuários veem páginas lentas ou erros."},
+                    {"type": "glossary", "term": "Capacidade (capacity)", "definition": "Quantas requisições por segundo um componente consegue atender. Acima da capacidade, o componente fica sobrecarregado."},
+                    {"type": "glossary", "term": "Escalabilidade (scalability)", "definition": "A capacidade de um sistema continuar funcionando bem à medida que o número de usuários cresce."},
+                    {"type": "heading", "text": "Duas formas de crescer"},
+                    {"type": "glossary", "term": "Escalabilidade vertical (vertical scaling, scaling up)", "definition": "Trocar um servidor por outro mais potente: mais processador, mais memória. É simples, mas existe um limite para o tamanho de uma única máquina, e se ela falhar tudo para."},
+                    {"type": "glossary", "term": "Escalabilidade horizontal (horizontal scaling, scaling out)", "definition": "Adicionar mais servidores que fazem o mesmo trabalho, para dividir a carga. Cresce muito mais e sobrevive à perda de um servidor, mas precisa de um jeito de repartir as requisições entre eles."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense em uma loja com um único caixa. Você pode contratar um caixa mais rápido (escalar na vertical) ou abrir mais filas de atendimento (escalar na horizontal). É só uma analogia: servidores são programas rodando em computadores."},
+                    {"type": "callout", "variant": "example", "text": "Se um servidor atende 1.000 requisições por segundo e chegam 1.500, um terço delas se perde. Dois servidores iguais dividindo o trabalho atendem 2.000 por segundo, então todas as 1.500 são atendidas."},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "Um servidor atende 1.000 requisições por segundo e chegam 1.500. O que acontece com as requisições extras?", "options": ["Elas se perdem ou atrasam", "O servidor fica mais rápido", "Elas são guardadas automaticamente para depois"], "answer": 0, "explanation": "Acima da capacidade, o servidor não consegue responder a tudo, então algumas requisições falham ou esperam."},
+                        {"text": "Qual opção é escalabilidade horizontal?", "options": ["Trocar o servidor por um mais potente", "Adicionar mais servidores que dividem o trabalho"], "answer": 1, "explanation": "Escalar na horizontal é ter mais máquinas fazendo o mesmo trabalho. Uma máquina mais potente é escalar na vertical."},
+                        {"text": "Na escalabilidade vertical, um único servidor muito potente elimina o risco de o sistema parar se esse servidor falhar.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "Um único servidor continua sendo um ponto único de falha, por mais potente que seja. Mais servidores também ajudam nisso."},
+                    ],
+                },
+            },
+        },
+    },
+    {
+        "module": "infrastructure",
+        "slug": "load-balancer-basics",
+        "order": 2,
+        "content": {
+            "en": {
+                "title": "Load balancers: sharing the work",
+                "objectives": [
+                    "Explain what a load balancer does and where it sits",
+                    "Recognize when a system needs one and what it does not solve",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Many servers, one front door"},
+                    {"type": "paragraph", "text": "Once you have more than one server, clients need a single place to send their requests. Something has to decide which server answers each one."},
+                    {"type": "glossary", "term": "Load balancer", "definition": "A component that receives requests and distributes them among several servers, so none of them gets all the work."},
+                    {"type": "glossary", "term": "Round robin", "definition": "A simple way to distribute requests: take turns, one server after the other."},
+                    {"type": "callout", "variant": "analogy", "text": "Think of the person at the entrance of a restaurant who sends each new group to a free table. The guests do not choose a waiter: the host shares them out. It is only an analogy: a load balancer is software or a device."},
+                    {"type": "heading", "text": "Where it fits"},
+                    {"type": "list", "items": ["Clients send requests to the load balancer, not to each server.", "The load balancer forwards each request to one of the servers behind it.", "The servers talk to the database as before.", "If a server stops working, the load balancer can stop sending requests to it."]},
+                    {"type": "callout", "variant": "note", "text": "A load balancer shares the work between servers, but it does not make the database faster. If every server asks the same database, the database can still become the limit."},
+                ],
+                "quiz": {
+                    "title": "Check your understanding",
+                    "questions": [
+                        {"text": "What does a load balancer do?", "options": ["It distributes requests among several servers", "It stores the application's data", "It makes a single server more powerful"], "answer": 0, "explanation": "A load balancer receives requests and shares them among the servers behind it."},
+                        {"text": "Where does a load balancer usually sit?", "options": ["Between the clients and the servers", "After the database", "Inside the client"], "answer": 0, "explanation": "Clients talk to the load balancer, which forwards requests to the servers."},
+                        {"text": "Adding a load balancer and more servers always removes the database as a possible bottleneck.", "options": ["True", "False"], "type": "true_false", "answer": 1, "explanation": "All the servers still use the same database, so it can still be overloaded."},
+                    ],
+                },
+            },
+            "pt-BR": {
+                "title": "Balanceadores de carga: dividindo o trabalho",
+                "objectives": [
+                    "Explicar o que um balanceador de carga faz e onde ele fica",
+                    "Reconhecer quando um sistema precisa de um e o que ele não resolve",
+                ],
+                "blocks": [
+                    {"type": "heading", "text": "Muitos servidores, uma porta de entrada"},
+                    {"type": "paragraph", "text": "Quando existe mais de um servidor, os clientes precisam de um único lugar para enviar as requisições. Alguém precisa decidir qual servidor responde a cada uma."},
+                    {"type": "glossary", "term": "Balanceador de carga (load balancer)", "definition": "Um componente que recebe as requisições e as distribui entre vários servidores, para que nenhum deles fique com todo o trabalho."},
+                    {"type": "glossary", "term": "Rodízio (round robin)", "definition": "Uma forma simples de distribuir requisições: cada servidor recebe a sua vez, um depois do outro."},
+                    {"type": "callout", "variant": "analogy", "text": "Pense na pessoa na entrada de um restaurante que leva cada grupo novo a uma mesa livre. Os clientes não escolhem o garçom: quem recebe divide o atendimento. É só uma analogia: um balanceador de carga é um software ou um equipamento."},
+                    {"type": "heading", "text": "Onde ele se encaixa"},
+                    {"type": "list", "items": ["Os clientes enviam as requisições ao balanceador, e não a cada servidor.", "O balanceador encaminha cada requisição a um dos servidores que estão atrás dele.", "Os servidores falam com o banco de dados como antes.", "Se um servidor parar de funcionar, o balanceador pode deixar de enviar requisições a ele."]},
+                    {"type": "callout", "variant": "note", "text": "Um balanceador de carga divide o trabalho entre os servidores, mas não deixa o banco de dados mais rápido. Se todos os servidores consultam o mesmo banco, ele ainda pode virar o limite."},
+                ],
+                "quiz": {
+                    "title": "Verifique o que você entendeu",
+                    "questions": [
+                        {"text": "O que faz um balanceador de carga?", "options": ["Distribui as requisições entre vários servidores", "Guarda os dados da aplicação", "Deixa um único servidor mais potente"], "answer": 0, "explanation": "O balanceador de carga recebe as requisições e as divide entre os servidores que estão atrás dele."},
+                        {"text": "Onde um balanceador de carga costuma ficar?", "options": ["Entre os clientes e os servidores", "Depois do banco de dados", "Dentro do cliente"], "answer": 0, "explanation": "Os clientes falam com o balanceador, que encaminha as requisições aos servidores."},
+                        {"text": "Adicionar um balanceador de carga e mais servidores sempre elimina o banco de dados como possível gargalo.", "options": ["Verdadeiro", "Falso"], "type": "true_false", "answer": 1, "explanation": "Todos os servidores continuam usando o mesmo banco de dados, então ele ainda pode ficar sobrecarregado."},
+                    ],
+                },
+            },
+        },
+    },
 ]

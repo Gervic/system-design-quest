@@ -32,7 +32,13 @@ MISSION_REQUIREMENTS = {
         ("build_architecture", "build-first-app"),
         ("simulation_passed", "build-first-app"),
     ],
-    "handle-traffic": [("prerequisite_mission", "build-first-app")],
+    "handle-traffic": [
+        ("prerequisite_mission", "build-first-app"),
+        ("complete_lesson", "scaling-up-and-out"),
+        ("complete_lesson", "load-balancer-basics"),
+        ("build_architecture", "handle-traffic"),
+        ("simulation_passed", "handle-traffic"),
+    ],
     "make-it-faster": [("prerequisite_mission", "handle-traffic")],
     "never-go-down": [("prerequisite_mission", "make-it-faster")],
 }

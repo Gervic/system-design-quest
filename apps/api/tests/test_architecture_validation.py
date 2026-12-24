@@ -160,6 +160,68 @@ def test_mission_rules_detect_missing_pieces():
     assert check_mission(graph(**BASIC), "unknown-mission") == []
 
 
+# ---- Mission 3 (Handle the Traffic): scale out behind a load balancer ----
+def met3(g):
+    return {r["rule"]: r["met"] for r in check_mission(g, "handle-traffic")}
+
+
+def scaled(extra_nodes=(), extra_edges=()):
+    return graph(
+        nodes=[node("c", "browser"), node("lb", "load_balancer"), node("a1", "api_server"), node("a2", "server"),
+               node("d", "sql_database"), *extra_nodes],
+        edges=[edge("1", "c", "lb"), edge("2", "lb", "a1"), edge("3", "lb", "a2"), edge("4", "a1", "d"),
+               edge("5", "a2", "d"), *extra_edges],
+    )
+
+
+def test_scaling_rules_accept_a_balanced_design_with_any_server_types_or_extras():
+    assert all(met3(scaled()).values())
+    # More servers, a cache and an internet hop are still a valid way to meet the same requirements.
+    richer = scaled(
+        extra_nodes=[node("a3", "api_server"), node("i", "internet"), node("ca", "cache")],
+        extra_edges=[edge("6", "lb", "a3"), edge("7", "a3", "d"), edge("8", "a1", "ca")],
+    )
+    assert all(met3(richer).values())
+
+
+def test_scaling_rules_reject_a_single_server_and_a_missing_balancer():
+    one_server = graph(
+        nodes=[node("c", "browser"), node("lb", "load_balancer"), node("a1", "api_server"), node("d", "sql_database")],
+        edges=[edge("1", "c", "lb"), edge("2", "lb", "a1"), edge("3", "a1", "d")],
+    )
+    result = met3(one_server)
+    assert result["has_two_application_servers"] is False and result["balancer_feeds_two_servers"] is False
+    assert result["client_reaches_database_through_balancer"] is True
+
+    no_balancer = graph(
+        nodes=[node("c", "browser"), node("a1", "api_server"), node("a2", "api_server"), node("d", "sql_database")],
+        edges=[edge("1", "c", "a1"), edge("2", "c", "a2"), edge("3", "a1", "d"), edge("4", "a2", "d")],
+    )
+    result = met3(no_balancer)
+    assert result["has_load_balancer"] is False and result["client_reaches_database_through_balancer"] is False
+
+
+def test_scaling_rules_need_the_balancer_to_actually_sit_on_the_path():
+    # A balancer and two servers exist, but the client bypasses the balancer.
+    bypass = graph(
+        nodes=[node("c", "browser"), node("lb", "load_balancer"), node("a1", "api_server"), node("a2", "api_server"),
+               node("d", "sql_database")],
+        edges=[edge("1", "c", "a1"), edge("2", "lb", "a1"), edge("3", "lb", "a2"), edge("4", "a1", "d"),
+               edge("5", "a2", "d")],
+    )
+    result = met3(bypass)
+    assert result["balancer_feeds_two_servers"] is True
+    assert result["client_reaches_database_through_balancer"] is False
+    # Two servers that are not both behind the same balancer do not satisfy "feeds two servers".
+    split = graph(
+        nodes=[node("c", "browser"), node("lb", "load_balancer"), node("a1", "api_server"), node("a2", "api_server"),
+               node("d", "sql_database")],
+        edges=[edge("1", "c", "lb"), edge("2", "lb", "a1"), edge("3", "c", "a2"), edge("4", "a1", "d"),
+               edge("5", "a2", "d")],
+    )
+    assert met3(split)["balancer_feeds_two_servers"] is False
+
+
 # ---- published contract stays in sync with the models ----
 def test_published_json_schema_matches_the_models():
     assert SCHEMA_PATH.read_text(encoding="utf-8") == dump(build_schema()), (
