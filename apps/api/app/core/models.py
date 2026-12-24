@@ -324,8 +324,11 @@ class ArchitectureVersion(Base):
 
 class Scenario(Base):
     __tablename__ = "scenarios"
+    __table_args__ = (UniqueConstraint("slug", name="uq_scenarios_slug"),)
     
     id = Column(String(36), primary_key=True)
+    slug = Column(String(100), nullable=True)  # stable key; definitions live in version control
+    version = Column(Integer, nullable=False, default=1, server_default="1")
     mission_id = Column(String(36), ForeignKey("missions.id"), nullable=True)
     name = Column(String(255), nullable=False)
     description = Column(Text)
@@ -347,6 +350,7 @@ class SimulationRun(Base):
     architecture_version_id = Column(String(36), ForeignKey("architecture_versions.id"), nullable=True)
     scenario_id = Column(String(36), ForeignKey("scenarios.id"), nullable=False)
     simulation_engine_version = Column(String(50))
+    input_hash = Column(String(64), nullable=True, index=True)  # sha256 of normalized input + engine version
     results = Column(JSON)  # Simulation results and metrics
     # Example: {
     #   "bottlenecks": [...],

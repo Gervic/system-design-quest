@@ -10,6 +10,7 @@ from app.core.models import (
     Achievement,
     ArchitectureProject,
     LessonProgress,
+    SimulationRun,
     MissionProgress,
     Profile,
     UserAchievement,
@@ -60,15 +61,18 @@ def _metrics(db: Session, user_id: str) -> Dict[str, int]:
         "missions_completed": db.query(func.count(MissionProgress.id))
         .filter_by(user_id=user_id, status="completed").scalar() or 0,
         "architectures_created": db.query(func.count(ArchitectureProject.id)).filter_by(user_id=user_id).scalar() or 0,
+        "simulations_run": db.query(func.count(SimulationRun.id))
+        .join(ArchitectureProject, ArchitectureProject.id == SimulationRun.architecture_id)
+        .filter(ArchitectureProject.user_id == user_id).scalar() or 0,
         "total_xp": db.query(Profile.total_xp).filter(Profile.user_id == user_id).scalar() or 0,
     }
 
 
 def _criteria_met(criteria: dict, metrics: Dict[str, int]) -> bool:
-    """Supported criteria: {"type": "lessons_completed"|"missions_completed"|"architectures_created", "count": n} and
+    """Supported criteria: {"type": "lessons_completed"|"missions_completed"|"architectures_created"|"simulations_run", "count": n} and
     {"type": "total_xp", "min": n}. Unknown criteria (features not built yet) never unlock."""
     kind = criteria.get("type") if isinstance(criteria, dict) else None
-    if kind in ("lessons_completed", "missions_completed", "architectures_created"):
+    if kind in ("lessons_completed", "missions_completed", "architectures_created", "simulations_run"):
         return isinstance(criteria.get("count"), int) and metrics[kind] >= criteria["count"]
     if kind == "total_xp":
         return isinstance(criteria.get("min"), int) and metrics["total_xp"] >= criteria["min"]

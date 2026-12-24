@@ -9,6 +9,7 @@ from app.core.models import (
     ContentVersion, Lesson, Quiz, QuizQuestion, MissionRequirement,
 )
 from app.core.seed_content import LESSONS
+from app.modules.simulation.service import sync_scenarios
 from datetime import datetime
 
 # code -> (name, description, icon, criteria). Criteria types the engine does not know yet
@@ -60,6 +61,7 @@ def seed_gamification(db):
 def seed_extras(db):
     seed_lessons(db)
     seed_gamification(db)
+    sync_scenarios(db)
 
 
 def seed_lessons(db):

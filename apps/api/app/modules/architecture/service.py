@@ -226,3 +226,19 @@ def satisfied_mission_slugs(db: Session, user_id: str) -> set:
             if checks and all(c["met"] for c in checks):
                 satisfied.add(slug)
     return satisfied
+
+
+def load_graph_for_user(db: Session, user: User, project_id: str):
+    """Public helper for other modules (e.g. simulation): the user's project, its latest version
+    and the validated graph. Other users' projects look like missing ones."""
+    project = _owned(db, user, project_id)
+    version = _latest(db, project.id)
+    if version is None:
+        raise NotFoundError
+    try:
+        graph = ArchitectureGraph.model_validate(version.architecture)
+    except ValidationError:
+        raise StoredDataError
+    if has_errors(validate_graph(graph)):
+        raise StoredDataError
+    return project, version, graph
