@@ -63,6 +63,11 @@ def test_initial_mission_states(client, seeded):
     assert ms["how-internet-works"]["status"] == "available"
     for slug in ("build-first-app", "handle-traffic", "make-it-faster", "never-go-down"):
         assert ms[slug]["status"] == "locked"
+    # Each mission that is checked by a simulation tells the client which scenario that is (single source of truth).
+    assert {slug: m["scenario"] for slug, m in ms.items()} == {
+        "how-internet-works": None, "build-first-app": "steady-traffic", "handle-traffic": "growing-traffic",
+        "make-it-faster": "popular-pages", "never-go-down": "peak-server-failure",
+    }
     reqs = ms["build-first-app"]["requirements"]
     assert {(r["type"], r["met"]) for r in reqs} == {
         ("prerequisite_mission", False), ("complete_lesson", False), ("build_architecture", False), ("simulation_passed", False),

@@ -23,6 +23,7 @@ class MissionOut(BaseModel):
     order: int
     xp_reward: int
     status: MissionStatus
+    scenario: Optional[str] = None  # slug of the simulation scenario this mission is checked against, if any
     requirements: List[RequirementOut]
 
 

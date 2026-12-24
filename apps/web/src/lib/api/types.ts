@@ -76,6 +76,7 @@ export type MissionOut = {
   order: number;
   xp_reward: number;
   status: MissionStatus;
+  scenario: string | null;
   requirements: RequirementOut[];
 };
 export type MissionCompleteOut = { status: 'completed'; xp_awarded: number; total_xp: number; new_achievements: string[] };

@@ -75,7 +75,8 @@ def _to_out(mission: Mission, ctx: _Context) -> schemas.MissionOut:
         status = "available"
     return schemas.MissionOut(
         id=mission.id, slug=mission.slug, title=mission.title, description=mission.description,
-        order=mission.order or 0, xp_reward=mission.xp_reward or 0, status=status, requirements=reqs,
+        order=mission.order or 0, xp_reward=mission.xp_reward or 0, status=status,
+        scenario=simulation.MISSION_SCENARIOS.get(mission.slug), requirements=reqs,
     )
 
 
