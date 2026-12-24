@@ -4,7 +4,7 @@ export type AuthResult = { ok: true } | { ok: false; code: AuthErrorCode };
 
 const CODES: readonly AuthErrorCode[] = [
   'invalid_credentials',
-  'email_taken',
+  'sign_in_instead',
   'username_taken',
   'validation',
   'rate_limited',

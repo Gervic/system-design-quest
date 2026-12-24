@@ -51,7 +51,7 @@
       "passwordTooShort": "Use at least 8 characters.",
       "usernameInvalid": "Use 3 to 50 letters, numbers, dots, dashes or underscores.",
       "invalid_credentials": "Incorrect email or password.",
-      "email_taken": "This email is already registered.",
+      "sign_in_instead": "We couldn't create an account with these details. If you already have an account with this email, use Log in instead.",
       "username_taken": "This username is already taken.",
       "validation": "Some fields are invalid. Please review them and try again.",
       "rate_limited": "Too many attempts. Please wait a few minutes and try again.",

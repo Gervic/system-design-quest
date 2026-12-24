@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -6,7 +6,7 @@ from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.models import Profile, User
 from app.core.rate_limit import client_ip, limiter
-from app.core.schemas import MeResponse, RegisterRequest, Token, UserLogin
+from app.core.schemas import MeResponse, RegisterAccepted, RegisterRequest, Token, UserLogin
 from app.core.security import create_access_token, hash_password, verify_password
 from app.core.utils import generate_id
 from app.database.session import get_db
@@ -22,15 +22,19 @@ def _too_many(key: str) -> HTTPException:
     )
 
 
-@router.post("/register", response_model=MeResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/register", response_model=RegisterAccepted, status_code=status.HTTP_202_ACCEPTED)
 def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
     ip_key = f"register:ip:{client_ip(request)}"
     if limiter.count(ip_key, settings.AUTH_WINDOW_SECONDS) >= settings.AUTH_REGISTER_MAX_PER_IP:
         raise _too_many(ip_key)
     limiter.hit(ip_key, settings.AUTH_WINDOW_SECONDS)
     email = payload.email.lower()
+    # The answer must not reveal whether the e-mail is already registered: an existing address gets the same
+    # response as a new one (and pays the same hashing cost). The client then signs in, which only works for
+    # the real owner of the address.
     if db.query(User).filter(User.email == email).first():
-        raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
+        hash_password(payload.password)
+        return RegisterAccepted()
     if db.query(Profile).filter(Profile.username == payload.username).first():
         raise HTTPException(status.HTTP_409_CONFLICT, "Username already taken")
 
@@ -47,9 +51,10 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
         db.commit()
     except IntegrityError:  # race on unique email/username
         db.rollback()
-        raise HTTPException(status.HTTP_409_CONFLICT, "Email or username already in use")
-    db.refresh(user)
-    return user
+        if db.query(User).filter(User.email == email).first():
+            return RegisterAccepted()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Username already taken")
+    return RegisterAccepted()
 
 
 @router.post("/login", response_model=Token)
@@ -72,7 +77,15 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
             headers={"WWW-Authenticate": "Bearer"},
         )
     limiter.reset(email_key)
-    return Token(access_token=create_access_token(user.id))
+    return Token(access_token=create_access_token(user.id, token_version=user.token_version or 0))
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def logout(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Revoke every token issued to this user so far (the next login gets a new version). It signs the user
+    out of all devices; a stolen token stops working immediately instead of at expiry."""
+    db.query(User).filter(User.id == current_user.id).update({User.token_version: User.token_version + 1})
+    db.commit()
 
 
 @router.get("/me", response_model=MeResponse)

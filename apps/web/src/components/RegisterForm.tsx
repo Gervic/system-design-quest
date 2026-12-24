@@ -56,8 +56,7 @@ export function RegisterForm() {
       router.refresh();
       return;
     }
-    if (result.code === 'email_taken') setFieldErrors({ email: t('errors.email_taken') });
-    else if (result.code === 'username_taken') setFieldErrors({ username: t('errors.username_taken') });
+    if (result.code === 'username_taken') setFieldErrors({ username: t('errors.username_taken') });
     else setFormError(t(`errors.${result.code}`));
     setPending(false);
   }

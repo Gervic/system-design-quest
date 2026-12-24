@@ -3,9 +3,8 @@ import { mapBackendError } from '@/lib/auth/errors';
 describe('mapBackendError', () => {
   it.each([
     [401, 'Incorrect email or password', 'invalid_credentials'],
-    [409, 'Email already registered', 'email_taken'],
     [409, 'Username already taken', 'username_taken'],
-    [409, 'Email or username already in use', 'username_taken'],
+    [409, 'Email already registered', 'unknown'],
     [409, undefined, 'unknown'],
     [429, { code: 'rate_limited' }, 'rate_limited'],
     [422, [{ msg: 'x' }], 'validation'],

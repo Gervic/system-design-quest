@@ -35,7 +35,7 @@ export function backendLogin(email: string, password: string, forward: Record<st
 }
 
 export function backendRegister(payload: Record<string, unknown>, forward: Record<string, string> = {}) {
-  return call<Me>('/auth/register', {
+  return call<{ status: 'accepted' }>('/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...forward },
     body: JSON.stringify(payload),
@@ -44,4 +44,9 @@ export function backendRegister(payload: Record<string, unknown>, forward: Recor
 
 export function backendMe(token: string) {
   return call<Me>('/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+}
+
+/** Revokes the user's tokens on the backend (signs out every device). Best effort: the cookie is cleared anyway. */
+export function backendLogout(token: string) {
+  return call<null>('/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
 }

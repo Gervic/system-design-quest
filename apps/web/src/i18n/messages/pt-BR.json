@@ -51,7 +51,7 @@
       "passwordTooShort": "Use pelo menos 8 caracteres.",
       "usernameInvalid": "Use de 3 a 50 letras, números, pontos, hífens ou sublinhados.",
       "invalid_credentials": "E-mail ou senha incorretos.",
-      "email_taken": "Este e-mail já está cadastrado.",
+      "sign_in_instead": "Não foi possível criar uma conta com esses dados. Se você já tem uma conta com este e-mail, use Entrar.",
       "username_taken": "Este nome de usuário já está em uso.",
       "validation": "Alguns campos são inválidos. Revise e tente novamente.",
       "rate_limited": "Muitas tentativas. Aguarde alguns minutos e tente novamente.",

@@ -62,7 +62,7 @@ def seeded(db_session, monkeypatch):
 def make_user(client, name="ana", language="en"):
     """Register a user and return its Authorization headers."""
     body = {"email": f"{name}@example.com", "password": "s3cret-pass", "username": name, "language": language}
-    assert client.post("/api/v1/auth/register", json=body).status_code == 201
+    assert client.post("/api/v1/auth/register", json=body).status_code == 202
     token = client.post("/api/v1/auth/login", json={"email": body["email"], "password": body["password"]}).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
 

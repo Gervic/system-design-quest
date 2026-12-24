@@ -1,6 +1,6 @@
 export type AuthErrorCode =
   | 'invalid_credentials'
-  | 'email_taken'
+  | 'sign_in_instead'
   | 'username_taken'
   | 'validation'
   | 'rate_limited'
@@ -11,10 +11,9 @@ export type AuthErrorCode =
 export function mapBackendError(status: number, detail: unknown): AuthErrorCode {
   if (status === 401) return 'invalid_credentials';
   if (status === 409) {
+    // The backend only answers 409 for a taken username; an existing e-mail is deliberately not reported.
     const text = typeof detail === 'string' ? detail.toLowerCase() : '';
-    if (text.includes('username')) return 'username_taken';
-    if (text.includes('email')) return 'email_taken';
-    return 'unknown';
+    return text.includes('username') ? 'username_taken' : 'unknown';
   }
   if (status === 429) return 'rate_limited';
   if (status === 422) return 'validation';

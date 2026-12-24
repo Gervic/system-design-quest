@@ -15,6 +15,8 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     # Editorial/admin role. Never set through registration; see scripts/make_admin.py.
     is_admin = Column(Boolean, nullable=False, default=False, server_default=false())
+    # Bumped on logout; a token is valid only while its `tv` claim equals this value (session revocation).
+    token_version = Column(Integer, nullable=False, default=0, server_default="0")
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     

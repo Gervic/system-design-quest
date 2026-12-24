@@ -44,12 +44,14 @@ describe('RegisterForm', () => {
     });
   });
 
-  it('shows a field error when the email is taken', async () => {
-    mockFetch(409, { code: 'email_taken' });
+  it('tells an unconfirmed sign-up to sign in without saying whether the email is registered', async () => {
+    mockFetch(401, { code: 'sign_in_instead' });
     renderWithIntl(<RegisterForm />);
     await fillValid();
-    expect(await screen.findByText('This email is already registered.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent("We couldn't create an account with these details.");
+    expect(alert).toHaveTextContent('use Log in instead');
+    expect(alert).not.toHaveTextContent(/already registered|already taken/i);
     expect(push).not.toHaveBeenCalled();
   });
 

@@ -3,7 +3,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.core.models import User
-from app.core.security import decode_access_token
+from app.core.security import decode_access_claims
 from app.database.session import get_db
 
 _bearer = HTTPBearer(auto_error=False)
@@ -20,11 +20,13 @@ def get_current_user(
     )
     if credentials is None:
         raise unauthorized
-    user_id = decode_access_token(credentials.credentials)
-    if user_id is None:
+    claims = decode_access_claims(credentials.credentials)
+    if claims is None:
         raise unauthorized
+    user_id, token_version = claims
     user = db.get(User, user_id)
-    if user is None or not user.is_active:
+    # A token issued before the last logout carries an older version and is rejected.
+    if user is None or not user.is_active or (user.token_version or 0) != token_version:
         raise unauthorized
     return user
 

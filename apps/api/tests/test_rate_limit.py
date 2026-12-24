@@ -92,7 +92,7 @@ def test_register_is_limited_per_address(client, monkeypatch):
     monkeypatch.setattr(settings, "AUTH_REGISTER_MAX_PER_IP", 2)
     for i in range(2):
         r = client.post("/api/v1/auth/register", json={**REGISTER, "email": f"u{i}@example.com", "username": f"user{i}"})
-        assert r.status_code == 201
+        assert r.status_code == 202
     blocked = client.post("/api/v1/auth/register", json={**REGISTER, "email": "u9@example.com", "username": "user9"})
     assert blocked.status_code == 429
 
@@ -102,7 +102,7 @@ def test_forwarded_address_is_used_only_when_trusted(client, monkeypatch, trust,
     monkeypatch.setattr(settings, "AUTH_TRUST_PROXY_HEADERS", trust)
     monkeypatch.setattr(settings, "AUTH_REGISTER_MAX_PER_IP", 1)
     first = client.post("/api/v1/auth/register", json=REGISTER, headers={"X-Forwarded-For": "203.0.113.1"})
-    assert first.status_code == 201
+    assert first.status_code == 202
     second = client.post(
         "/api/v1/auth/register",
         json={**REGISTER, "email": "b@example.com", "username": "bob"},

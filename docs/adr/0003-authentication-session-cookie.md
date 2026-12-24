@@ -36,9 +36,15 @@ and cookies, when used, must be secure and HTTP-only (10).
 ## Consequences
 - The cookie is `SameSite=Lax` and the handlers only act on JSON bodies, which together stand in for CSRF tokens.
   If a form-encoded or cross-site flow is ever added, revisit this.
-- There is **no refresh token and no revocation**: a session ends after 30 minutes and the learner signs in again;
-  logout only clears the cookie, and a stolen token stays valid until it expires. Acceptable for now; a refresh or
-  session-store design would need a new ADR.
+- **Revocation:** each user has a `token_version` (migration 0007). Tokens carry it in the `tv` claim and
+  `get_current_user` rejects a token whose version differs, so `POST /auth/logout` (which increments the version)
+  makes every token issued so far stop working at once, on all devices; the Next.js logout handler calls it before
+  clearing the cookie (the cookie is cleared even if the call fails). Costs: logout is "sign out everywhere" (there is
+  no per-device session), and a token without the claim counts as version 0. Logging in again does not bump the
+  version, so sessions on other devices survive a new login.
+- **There is still no refresh token:** a session ends 30 minutes after login and the learner signs in again. A sliding
+  renewal needs the cookie to be rewritten on page loads, which server components cannot do (they would need
+  middleware or a refresh handler), and a long-lived refresh token would need a session store; both are deferred.
 - **Rate limiting on `/auth/*`** (`app/core/rate_limit.py`, in-memory sliding window, answer `429` with
   `{"code": "rate_limited"}` and `Retry-After`): login allows 5 failed attempts per e-mail and 30 attempts per address
   in 15 minutes (a success clears the e-mail's failures), and registration allows 10 per address per 15 minutes
@@ -48,9 +54,15 @@ and cookies, when used, must be secure and HTTP-only (10).
   server the backend sees only that server's address, so the handlers forward the visitor's `X-Forwarded-For` and the
   API uses it only with `AUTH_TRUST_PROXY_HEADERS=true`; enable that only when the API is not reachable directly,
   otherwise the header can be spoofed. Without it, all visitors share one address bucket.
-- Registration answers 409 for an e-mail that already exists, which lets someone check whether an address is
-  registered. It was kept for usability; it should be revisited together with rate limiting.
-- There is no e-mail verification and no password reset.
+- **Registration does not reveal registered e-mails:** `POST /auth/register` answers `202 {"status": "accepted"}`
+  whether the account was created or the e-mail already existed (an existing address changes nothing, and the same
+  password hashing runs so timing matches). The Next.js handler signs the visitor in right after; that only works
+  for the real owner, and a failure answers with the generic `sign_in_instead` message ("we couldn't create an
+  account with these details; if you already have one, log in"). The cost is usability: someone who forgot they
+  have an account gets a vague message. A taken **username** is still reported (409) when the e-mail is new, so
+  usernames can be probed (they are not shown anywhere else), though only within the registration rate limit.
+- There is no e-mail verification and no password reset (so a new address is never confirmed to belong to the person
+  who typed it).
 - The Next.js middleware only handles locales; it does not check sessions. Pages that need the user (the dashboard
   and the admin area) check the cookie on the server and redirect to the login. The data itself is protected by the
   backend, which answers 401 to every private request without a valid token.

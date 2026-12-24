@@ -28,6 +28,12 @@ class RegisterRequest(BaseModel):
     language: Literal["en", "pt-BR"] = "en"
     initial_knowledge_level: Literal["beginner", "intermediate", "advanced"] = "beginner"
 
+class RegisterAccepted(BaseModel):
+    """Same answer whether the account was created or the e-mail already existed (no account enumeration)."""
+
+    status: Literal["accepted"] = "accepted"
+
+
 # Profile Schemas
 class ProfileCreate(BaseModel):
     username: str
