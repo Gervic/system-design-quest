@@ -7,7 +7,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
   const button =
     'rounded-md px-4 py-2 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-md space-y-6">
       <h1 className="text-3xl font-bold">{t('title')}</h1>
       <p className="text-slate-700">{t('subtitle')}</p>
       <div className="flex gap-3">

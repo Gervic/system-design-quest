@@ -61,6 +61,70 @@
     "loggingOut": "Saindo…",
     "careerLevels": {
       "tech_explorer": "Tech Explorer"
+    },
+    "continue": "Continuar aprendendo",
+    "lessonsProgress": "Lições concluídas",
+    "lessonsOf": "{done} de {total}"
+  },
+  "learn": {
+    "title": "Aprender",
+    "subtitle": "Escolha uma lição e aprenda um conceito de cada vez.",
+    "tracks": {
+      "tech-foundations": "Fundamentos de Tecnologia"
+    },
+    "modules": {
+      "computers": "Computadores",
+      "internet": "Internet",
+      "web": "Web",
+      "applications": "Aplicações",
+      "databases": "Bancos de dados",
+      "infrastructure": "Infraestrutura"
+    },
+    "noLessons": "As lições deste módulo estão chegando em breve.",
+    "status": {
+      "not_started": "Não iniciada",
+      "in_progress": "Em andamento",
+      "completed": "Concluída"
+    },
+    "backToLessons": "Voltar às lições",
+    "objectives": "O que você vai aprender",
+    "callout": {
+      "analogy": "Analogia",
+      "note": "Nota",
+      "example": "Exemplo"
+    },
+    "complete": {
+      "button": "Marcar lição como concluída",
+      "pending": "Salvando…",
+      "done": "Lição concluída",
+      "xp": "Você ganhou {xp} XP!",
+      "alreadyDone": "Você já concluiu esta lição. Bom trabalho!"
+    },
+    "quiz": {
+      "title": "Verifique o que você entendeu",
+      "unanswered": "Responda todas as perguntas antes de conferir.",
+      "submit": "Conferir respostas",
+      "submitting": "Conferindo…",
+      "correct": "Correta",
+      "incorrect": "Incorreta",
+      "yourAnswer": "Sua resposta",
+      "correctAnswer": "Resposta correta",
+      "passed": "Muito bem! Você acertou {correct} de {total}.",
+      "failed": "Você acertou {correct} de {total}. Leia as explicações e tente de novo.",
+      "xp": "+{xp} XP",
+      "tryAgain": "Tentar de novo",
+      "noQuiz": "Esta lição ainda não tem quiz."
+    },
+    "errors": {
+      "unavailable": "Não conseguimos falar com o servidor. Tente novamente em instantes.",
+      "invalid": "Não foi possível processar. Recarregue a página e tente de novo.",
+      "unauthorized": "Sua sessão expirou. Entre novamente.",
+      "retry": "Tentar de novo"
     }
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "body": "Não conseguimos carregar esta página.",
+    "retry": "Tentar de novo"
   }
 }

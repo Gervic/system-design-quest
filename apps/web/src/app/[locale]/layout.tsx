@@ -44,7 +44,7 @@ export default async function LocaleLayout({
             </Link>
             <LanguageSwitcher />
           </header>
-          <main id="main" className="mx-auto max-w-md px-6 py-10">
+          <main id="main" className="mx-auto max-w-2xl px-6 py-10">
             {children}
           </main>
         </NextIntlClientProvider>

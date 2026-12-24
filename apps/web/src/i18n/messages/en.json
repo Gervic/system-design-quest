@@ -61,6 +61,70 @@
     "loggingOut": "Logging out…",
     "careerLevels": {
       "tech_explorer": "Tech Explorer"
+    },
+    "continue": "Continue learning",
+    "lessonsProgress": "Lessons completed",
+    "lessonsOf": "{done} of {total}"
+  },
+  "learn": {
+    "title": "Learn",
+    "subtitle": "Pick a lesson and learn one concept at a time.",
+    "tracks": {
+      "tech-foundations": "Technology Foundations"
+    },
+    "modules": {
+      "computers": "Computers",
+      "internet": "Internet",
+      "web": "Web",
+      "applications": "Applications",
+      "databases": "Databases",
+      "infrastructure": "Infrastructure"
+    },
+    "noLessons": "Lessons for this module are coming soon.",
+    "status": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed"
+    },
+    "backToLessons": "Back to lessons",
+    "objectives": "What you will learn",
+    "callout": {
+      "analogy": "Analogy",
+      "note": "Note",
+      "example": "Example"
+    },
+    "complete": {
+      "button": "Mark lesson as complete",
+      "pending": "Saving…",
+      "done": "Lesson completed",
+      "xp": "You earned {xp} XP!",
+      "alreadyDone": "You already completed this lesson. Nice work!"
+    },
+    "quiz": {
+      "title": "Check your understanding",
+      "unanswered": "Answer every question before checking.",
+      "submit": "Check answers",
+      "submitting": "Checking…",
+      "correct": "Correct",
+      "incorrect": "Incorrect",
+      "yourAnswer": "Your answer",
+      "correctAnswer": "Correct answer",
+      "passed": "Well done! You got {correct} of {total} right.",
+      "failed": "You got {correct} of {total} right. Read the explanations and try again.",
+      "xp": "+{xp} XP",
+      "tryAgain": "Try again",
+      "noQuiz": "There is no quiz for this lesson yet."
+    },
+    "errors": {
+      "unavailable": "We couldn't reach the server. Please try again in a moment.",
+      "invalid": "We couldn't process that. Please reload the page and try again.",
+      "unauthorized": "Your session expired. Please log in again.",
+      "retry": "Try again"
     }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "We couldn't load this page.",
+    "retry": "Try again"
   }
 }

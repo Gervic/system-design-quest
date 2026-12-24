@@ -6,7 +6,7 @@ export default async function RegisterPage({ params: { locale } }: { params: { l
   setRequestLocale(locale);
   const t = await getTranslations('auth.register');
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-md space-y-6">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <RegisterForm />
       <p className="text-sm">
