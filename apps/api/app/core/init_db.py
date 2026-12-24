@@ -6,10 +6,57 @@ from app.database import SessionLocal
 from app.database.migrations import run_migrations
 from app.core.models import (
     Track, Module, Mission, Achievement, Scenario, EvaluationRubric,
-    ContentVersion, Lesson, Quiz, QuizQuestion,
+    ContentVersion, Lesson, Quiz, QuizQuestion, MissionRequirement,
 )
 from app.core.seed_content import LESSONS
 from datetime import datetime
+
+# code -> (name, description, icon, criteria). Criteria types the engine does not know yet
+# (builder, simulator, mentor) simply never unlock until those features exist.
+ACHIEVEMENTS = [
+    ("first_steps", "First Steps", "Complete your first lesson", "first-steps.png", {"type": "lessons_completed", "count": 1}),
+    ("first_mission", "Mission Accomplished", "Complete your first mission", "mission.png", {"type": "missions_completed", "count": 1}),
+    ("architecture_builder", "Architecture Builder", "Create your first architecture diagram", "architect.png", {"type": "architectures_created", "count": 1}),
+    ("simulator_pro", "Simulator Pro", "Run your first simulation", "simulator.png", {"type": "simulations_run", "count": 1}),
+    ("xp_collector", "XP Collector", "Earn 500 XP", "xp-collector.png", {"type": "total_xp", "min": 500}),
+    ("mentors_favorite", "Mentor's Favorite", "Reflect on 10 architecture decisions", "mentor.png", {"type": "decisions_reflected", "count": 10}),
+]
+
+# mission slug -> [(requirement type, value)]. Missions without completion requirements are
+# shown as "coming soon" until their content exists.
+MISSION_REQUIREMENTS = {
+    "build-first-app": [("complete_lesson", "client-server-database"), ("complete_lesson", "how-http-works")],
+    "handle-traffic": [("prerequisite_mission", "build-first-app")],
+    "make-it-faster": [("prerequisite_mission", "handle-traffic")],
+    "never-go-down": [("prerequisite_mission", "make-it-faster")],
+}
+
+
+def seed_gamification(db):
+    """Achievement keys/criteria and mission requirements. Idempotent; backfills older databases."""
+    for code, name, desc, icon, criteria in ACHIEVEMENTS:
+        achievement = db.query(Achievement).filter((Achievement.code == code) | (Achievement.name == name)).first()
+        if achievement is None:
+            db.add(Achievement(id=str(uuid.uuid4()), code=code, name=name, description=desc,
+                               icon=icon, criteria=criteria, is_active=True))
+        elif achievement.code is None or not achievement.criteria:
+            achievement.code, achievement.criteria = code, criteria
+    missions = {m.slug: m for m in db.query(Mission).all()}
+    for slug, reqs in MISSION_REQUIREMENTS.items():
+        mission = missions.get(slug)
+        if mission is None:
+            continue
+        existing = {(r.type, r.value) for r in mission.requirements}
+        for req_type, value in reqs:
+            if (req_type, value) not in existing:
+                db.add(MissionRequirement(id=str(uuid.uuid4()), mission_id=mission.id, type=req_type, value=value))
+    db.commit()
+
+
+def seed_extras(db):
+    seed_lessons(db)
+    seed_gamification(db)
+
 
 def seed_lessons(db):
     """Seed lessons, published content and quizzes. Idempotent per lesson slug."""
@@ -60,7 +107,7 @@ def init_database():
         # Check if data already exists
         if db.query(Track).count() > 0:
             print("Base data already seeded, skipping")
-            seed_lessons(db)
+            seed_extras(db)
             return
         
         # Create Tech Foundations track
@@ -139,28 +186,9 @@ def init_database():
         
         db.flush()
         
-        # Create some basic achievements
-        achievements_data = [
-            ("First Steps", "Complete your first lesson", "first-steps.png"),
-            ("Architecture Builder", "Create your first architecture diagram", "architect.png"),
-            ("Simulator Pro", "Run your first simulation", "simulator.png"),
-            ("XP Collector", "Earn 500 XP", "xp-collector.png"),
-            ("Mentor's Favorite", "Reflect on 10 architecture decisions", "mentor.png"),
-        ]
-        
-        for name, desc, icon in achievements_data:
-            achievement = Achievement(
-                id=str(uuid.uuid4()),
-                name=name,
-                description=desc,
-                icon=icon,
-                criteria={},
-                is_active=True
-            )
-            db.add(achievement)
-        
+        # Achievements and mission requirements are seeded by seed_gamification().
         db.commit()
-        seed_lessons(db)
+        seed_extras(db)
         print("✅ Database initialized and seeded successfully!")
         
     except Exception as e:

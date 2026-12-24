@@ -20,7 +20,13 @@ from app.core.models import (
     User,
 )
 from app.core.utils import generate_id
-from app.modules.gamification.service import XP_LESSON_COMPLETED, XP_QUIZ_PASSED, grant_xp
+from app.modules.gamification.service import (
+    XP_LESSON_COMPLETED,
+    XP_QUIZ_PASSED,
+    career_summary,
+    evaluate_achievements,
+    grant_xp,
+)
 from app.modules.learning import schemas
 
 logger = logging.getLogger(__name__)
@@ -154,6 +160,7 @@ def complete_lesson(db: Session, user: User, lesson_id: str) -> schemas.LessonCo
     awarded = grant_xp(
         db, user.id, "lesson_completed", lesson.id, XP_LESSON_COMPLETED, f"Completed lesson {lesson.slug}"
     )
+    evaluate_achievements(db, user.id)
     db.commit()
     total = db.query(Profile.total_xp).filter(Profile.user_id == user.id).scalar() or 0
     return schemas.LessonCompleteOut(
@@ -219,12 +226,22 @@ def submit_attempt(db: Session, user: User, quiz_id: str, payload: schemas.Attem
     awarded = False
     if attempt.passed:
         awarded = grant_xp(db, user.id, "quiz_passed", quiz.id, XP_QUIZ_PASSED, f"Passed quiz {quiz.title or quiz.id}")
+    evaluate_achievements(db, user.id)
     db.commit()
     total = db.query(Profile.total_xp).filter(Profile.user_id == user.id).scalar() or 0
     return schemas.AttemptOut(
         id=attempt.id, score=score, passed=attempt.passed, xp_awarded=XP_QUIZ_PASSED if awarded else 0,
         total_xp=total, completed_at=attempt.completed_at, results=results,
     )
+
+
+def completed_lesson_slugs(db: Session, user_id: str) -> set:
+    """Public helper for other modules: slugs of the lessons this user has completed."""
+    rows = (
+        db.query(Lesson.slug).join(LessonProgress, LessonProgress.lesson_id == Lesson.id)
+        .filter(LessonProgress.user_id == user_id, LessonProgress.status == "completed")
+    )
+    return {r[0] for r in rows}
 
 
 def get_progress(db: Session, user: User) -> schemas.ProgressOut:
@@ -238,9 +255,11 @@ def get_progress(db: Session, user: User) -> schemas.ProgressOut:
         db.query(Lesson).join(Module).filter(Lesson.is_active.is_(True), Module.is_active.is_(True)).count()
     )
     profile = user.profile
+    total_xp = (profile.total_xp or 0) if profile else 0
     return schemas.ProgressOut(
-        total_xp=profile.total_xp or 0 if profile else 0,
-        current_career_level=(profile.current_career_level if profile else None) or "tech_explorer",
+        total_xp=total_xp,
+        current_career_level=career_summary(total_xp)["career_level"],
+        **{k: v for k, v in career_summary(total_xp).items() if k != "career_level"},
         lessons_completed=len(completed),
         lessons_total=total_lessons,
         completed_lesson_ids=completed,

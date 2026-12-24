@@ -134,6 +134,11 @@ class AttemptOut(BaseModel):
 class ProgressOut(BaseModel):
     total_xp: int
     current_career_level: str
+    level: int
+    xp_into_level: int
+    xp_per_level: int
+    next_career_level: Optional[str]
+    xp_to_next_career_level: Optional[int]
     lessons_completed: int
     lessons_total: int
     completed_lesson_ids: List[str]

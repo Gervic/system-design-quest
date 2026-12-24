@@ -199,6 +199,7 @@ class MissionRequirement(Base):
 
 class MissionProgress(Base):
     __tablename__ = "mission_progress"
+    __table_args__ = (UniqueConstraint("user_id", "mission_id", name="uq_mission_progress_user_mission"),)
     
     id = Column(String(36), primary_key=True)
     mission_id = Column(String(36), ForeignKey("missions.id"), nullable=False)
@@ -262,8 +263,10 @@ class XPEvent(Base):
 
 class Achievement(Base):
     __tablename__ = "achievements"
+    __table_args__ = (UniqueConstraint("code", name="uq_achievements_code"),)
     
     id = Column(String(36), primary_key=True)
+    code = Column(String(50), nullable=True)  # stable key used for localization
     name = Column(String(255), unique=True, nullable=False)
     description = Column(Text)
     icon = Column(String(255))
@@ -275,6 +278,7 @@ class Achievement(Base):
 
 class UserAchievement(Base):
     __tablename__ = "user_achievements"
+    __table_args__ = (UniqueConstraint("user_id", "achievement_id", name="uq_user_achievements_user_achievement"),)
     
     id = Column(String(36), primary_key=True)
     user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
