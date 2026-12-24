@@ -1,0 +1,16 @@
+import { mapBackendError } from '@/lib/auth/errors';
+
+describe('mapBackendError', () => {
+  it.each([
+    [401, 'Incorrect email or password', 'invalid_credentials'],
+    [409, 'Email already registered', 'email_taken'],
+    [409, 'Username already taken', 'username_taken'],
+    [409, 'Email or username already in use', 'username_taken'],
+    [409, undefined, 'unknown'],
+    [422, [{ msg: 'x' }], 'validation'],
+    [500, undefined, 'unavailable'],
+    [404, undefined, 'unknown'],
+  ])('status %s / %j -> %s', (status, detail, expected) => {
+    expect(mapBackendError(status as number, detail)).toBe(expected);
+  });
+});

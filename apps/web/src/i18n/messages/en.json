@@ -1,0 +1,66 @@
+{
+  "common": {
+    "appName": "System Design Quest",
+    "skipToContent": "Skip to main content",
+    "language": "Language"
+  },
+  "home": {
+    "title": "Learn how real systems are built",
+    "subtitle": "Start from zero, build architectures, test them in a simulator and get guidance from an AI mentor.",
+    "login": "Log in",
+    "register": "Create account"
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Log in",
+      "submitting": "Logging in…",
+      "noAccount": "New here?",
+      "registerLink": "Create an account"
+    },
+    "register": {
+      "title": "Create your account",
+      "email": "Email",
+      "username": "Username",
+      "usernameHint": "3 to 50 characters: letters, numbers, dot, dash or underscore.",
+      "displayName": "Display name (optional)",
+      "password": "Password",
+      "passwordHint": "At least 8 characters.",
+      "language": "Preferred language",
+      "level": "How much do you know about technology?",
+      "levels": {
+        "beginner": "Beginner — I'm just starting",
+        "intermediate": "Intermediate — I know some basics",
+        "advanced": "Advanced — I work with technology"
+      },
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Log in"
+    },
+    "errors": {
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort": "Use at least 8 characters.",
+      "usernameInvalid": "Use 3 to 50 letters, numbers, dots, dashes or underscores.",
+      "invalid_credentials": "Incorrect email or password.",
+      "email_taken": "This email is already registered.",
+      "username_taken": "This username is already taken.",
+      "validation": "Some fields are invalid. Please review them and try again.",
+      "unavailable": "We couldn't reach the server. Please try again in a moment.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "title": "Hello, {name}!",
+    "careerLevel": "Career level",
+    "xp": "Experience points",
+    "logout": "Log out",
+    "loggingOut": "Logging out…",
+    "careerLevels": {
+      "tech_explorer": "Tech Explorer"
+    }
+  }
+}

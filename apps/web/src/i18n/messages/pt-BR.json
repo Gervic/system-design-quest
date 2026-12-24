@@ -1,0 +1,66 @@
+{
+  "common": {
+    "appName": "System Design Quest",
+    "skipToContent": "Pular para o conteúdo principal",
+    "language": "Idioma"
+  },
+  "home": {
+    "title": "Aprenda como sistemas reais são construídos",
+    "subtitle": "Comece do zero, monte arquiteturas, teste num simulador e receba orientação de um mentor de IA.",
+    "login": "Entrar",
+    "register": "Criar conta"
+  },
+  "auth": {
+    "login": {
+      "title": "Bem-vindo de volta",
+      "email": "E-mail",
+      "password": "Senha",
+      "submit": "Entrar",
+      "submitting": "Entrando…",
+      "noAccount": "Primeira vez aqui?",
+      "registerLink": "Criar uma conta"
+    },
+    "register": {
+      "title": "Crie sua conta",
+      "email": "E-mail",
+      "username": "Nome de usuário",
+      "usernameHint": "De 3 a 50 caracteres: letras, números, ponto, hífen ou sublinhado.",
+      "displayName": "Nome de exibição (opcional)",
+      "password": "Senha",
+      "passwordHint": "Pelo menos 8 caracteres.",
+      "language": "Idioma preferido",
+      "level": "Quanto você conhece de tecnologia?",
+      "levels": {
+        "beginner": "Iniciante — estou começando",
+        "intermediate": "Intermediário — conheço o básico",
+        "advanced": "Avançado — trabalho com tecnologia"
+      },
+      "submit": "Criar conta",
+      "submitting": "Criando conta…",
+      "hasAccount": "Já tem uma conta?",
+      "loginLink": "Entrar"
+    },
+    "errors": {
+      "emailInvalid": "Informe um e-mail válido.",
+      "passwordRequired": "Informe sua senha.",
+      "passwordTooShort": "Use pelo menos 8 caracteres.",
+      "usernameInvalid": "Use de 3 a 50 letras, números, pontos, hífens ou sublinhados.",
+      "invalid_credentials": "E-mail ou senha incorretos.",
+      "email_taken": "Este e-mail já está cadastrado.",
+      "username_taken": "Este nome de usuário já está em uso.",
+      "validation": "Alguns campos são inválidos. Revise e tente novamente.",
+      "unavailable": "Não conseguimos falar com o servidor. Tente novamente em instantes.",
+      "unknown": "Algo deu errado. Tente novamente."
+    }
+  },
+  "dashboard": {
+    "title": "Olá, {name}!",
+    "careerLevel": "Nível de carreira",
+    "xp": "Pontos de experiência",
+    "logout": "Sair",
+    "loggingOut": "Saindo…",
+    "careerLevels": {
+      "tech_explorer": "Tech Explorer"
+    }
+  }
+}
