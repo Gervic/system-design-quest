@@ -50,3 +50,18 @@ export function backendMe(token: string) {
 export function backendLogout(token: string) {
   return call<null>('/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
 }
+
+function postJson(path: string, payload: unknown, forward: Record<string, string>) {
+  return call<unknown>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...forward },
+    body: JSON.stringify(payload),
+  });
+}
+
+export const backendForgotPassword = (email: string, forward: Record<string, string> = {}) =>
+  postJson('/auth/forgot-password', { email }, forward);
+export const backendResetPassword = (token: string, newPassword: string, forward: Record<string, string> = {}) =>
+  postJson('/auth/reset-password', { token, new_password: newPassword }, forward);
+export const backendVerifyEmail = (token: string, forward: Record<string, string> = {}) =>
+  postJson('/auth/verify-email', { token }, forward);

@@ -1,6 +1,7 @@
 import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["EMAIL_PROVIDER"] = "fake"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -21,6 +22,15 @@ def _fresh_rate_limits():
     limiter.reset()
     yield
     limiter.reset()
+
+
+@pytest.fixture(autouse=True)
+def _empty_outbox():
+    from app.core.email_sender import fake_outbox
+
+    fake_outbox().clear()
+    yield
+    fake_outbox().clear()
 
 
 @pytest.fixture()

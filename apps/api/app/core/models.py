@@ -17,9 +17,15 @@ class User(Base):
     is_admin = Column(Boolean, nullable=False, default=False, server_default=false())
     # Bumped on logout; a token is valid only while its `tv` claim equals this value (session revocation).
     token_version = Column(Integer, nullable=False, default=0, server_default="0")
+    # Set when the owner proves control of the address (verification link) or resets the password through it.
+    email_verified_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
+    @property
+    def email_verified(self) -> bool:
+        return self.email_verified_at is not None
+
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     missions = relationship("MissionProgress", back_populates="user", cascade="all, delete-orphan")
     xp_events = relationship("XPEvent", back_populates="user", cascade="all, delete-orphan")
@@ -438,3 +444,17 @@ class ContentDraft(Base):
     published_lesson_id = Column(String(36), ForeignKey("lessons.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class AuthToken(Base):
+    """Single-use, expiring token mailed to a user (e-mail verification, password reset). Only a hash is stored."""
+
+    __tablename__ = "auth_tokens"
+
+    id = Column(String(36), primary_key=True)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    purpose = Column(String(20), nullable=False)  # verify_email | reset_password
+    token_hash = Column(String(64), nullable=False, unique=True)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

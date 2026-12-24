@@ -10,6 +10,11 @@ export default async function LoginPage({ params: { locale } }: { params: { loca
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <LoginForm />
       <p className="text-sm">
+        <Link href="/forgot-password" className="font-medium text-brand underline">
+          {t('forgotLink')}
+        </Link>
+      </p>
+      <p className="text-sm">
         {t('noAccount')}{' '}
         <Link href="/register" className="font-medium text-brand underline">
           {t('registerLink')}

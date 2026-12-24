@@ -5,6 +5,7 @@ export type AuthResult = { ok: true } | { ok: false; code: AuthErrorCode };
 const CODES: readonly AuthErrorCode[] = [
   'invalid_credentials',
   'sign_in_instead',
+  'invalid_token',
   'username_taken',
   'validation',
   'rate_limited',
@@ -43,3 +44,9 @@ export type RegisterInput = {
 
 export const register = (input: RegisterInput) => post('/api/auth/register', input);
 export const logout = () => post('/api/auth/logout');
+
+export const forgotPassword = (email: string) => post('/api/auth/forgot-password', { email });
+export const resetPassword = (token: string, newPassword: string) =>
+  post('/api/auth/reset-password', { token, new_password: newPassword });
+export const verifyEmail = (token: string) => post('/api/auth/verify-email', { token });
+export const resendVerification = () => post('/api/auth/resend-verification');

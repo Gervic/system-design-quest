@@ -23,7 +23,8 @@
       "submit": "Log in",
       "submitting": "Logging in…",
       "noAccount": "New here?",
-      "registerLink": "Create an account"
+      "registerLink": "Create an account",
+      "forgotLink": "Forgot your password?"
     },
     "register": {
       "title": "Create your account",
@@ -56,7 +57,43 @@
       "validation": "Some fields are invalid. Please review them and try again.",
       "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
       "unavailable": "We couldn't reach the server. Please try again in a moment.",
-      "unknown": "Something went wrong. Please try again."
+      "unknown": "Something went wrong. Please try again.",
+      "passwordMismatch": "The passwords do not match.",
+      "invalid_token": "This link is invalid or has expired. Request a new one."
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "intro": "Enter your email and we'll send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sent": "If an account exists for that email, we sent a link to reset the password. It is valid for 30 minutes.",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "newPassword": "New password",
+      "confirm": "Repeat the new password",
+      "submit": "Save new password",
+      "submitting": "Saving…",
+      "done": "Your password was changed and you were signed out everywhere. Log in with the new password.",
+      "loginLink": "Log in",
+      "requestNew": "Request a new link"
+    },
+    "verify": {
+      "title": "Confirm your email",
+      "verifying": "Confirming your email…",
+      "verified": "Your email is confirmed. Thank you!",
+      "invalid": "This link is invalid or has expired. Log in and request a new confirmation email.",
+      "unavailable": "We couldn't reach the server. Please try again in a moment.",
+      "continue": "Go to your dashboard",
+      "toLogin": "Log in",
+      "bannerLabel": "Confirm your email",
+      "banner": "Please confirm your email address. We sent you a link when you signed up.",
+      "resend": "Send the link again",
+      "resending": "Sending…",
+      "resent": "We sent a new link. Check your inbox.",
+      "rateLimited": "Too many requests. Please wait a few minutes.",
+      "resendFailed": "We couldn't send the link. Please try again later."
     }
   },
   "dashboard": {

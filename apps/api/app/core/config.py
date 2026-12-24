@@ -41,6 +41,24 @@ class Settings(BaseSettings):
     AUTH_LOGIN_MAX_ATTEMPTS_PER_IP: int = 30
     AUTH_REGISTER_MAX_PER_IP: int = 10
     AUTH_TRUST_PROXY_HEADERS: bool = False
+    AUTH_FORGOT_MAX_PER_IP: int = 10
+    AUTH_FORGOT_MAX_PER_EMAIL: int = 3
+    AUTH_TOKEN_ATTEMPTS_MAX_PER_IP: int = 30  # verify-email / reset-password submissions
+    AUTH_RESEND_MAX_PER_USER: int = 3
+
+    # Account e-mails (verification, password reset). "console" prints them (development), "file" writes them to
+    # EMAIL_OUTBOX_DIR (end-to-end tests), "smtp" sends them, "fake" keeps them in memory (unit tests).
+    EMAIL_PROVIDER: str = os.getenv("EMAIL_PROVIDER", "console")
+    EMAIL_FROM: str = os.getenv("EMAIL_FROM", "System Design Quest <no-reply@localhost>")
+    EMAIL_OUTBOX_DIR: str = os.getenv("EMAIL_OUTBOX_DIR", "")
+    SMTP_HOST: str = os.getenv("SMTP_HOST", "")
+    SMTP_PORT: int = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USERNAME: str = os.getenv("SMTP_USERNAME", "")
+    SMTP_PASSWORD: str = os.getenv("SMTP_PASSWORD", "")
+    SMTP_STARTTLS: bool = os.getenv("SMTP_STARTTLS", "true").lower() != "false"
+    APP_BASE_URL: str = os.getenv("APP_BASE_URL", "http://localhost:3000")  # public address of the web app, used in links
+    EMAIL_VERIFY_TTL_HOURS: int = 24
+    PASSWORD_RESET_TTL_MINUTES: int = 30
 
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3000", "http://localhost:8000"]
@@ -58,3 +76,6 @@ if settings.ENVIRONMENT == "production" and settings.SECRET_KEY == "dev-secret-k
 
 if settings.ENVIRONMENT == "production" and settings.CONTENT_PROVIDER == "fake":
     raise RuntimeError("CONTENT_PROVIDER=fake is for development and tests only")
+
+if settings.ENVIRONMENT == "production" and settings.EMAIL_PROVIDER != "smtp":
+    raise RuntimeError("EMAIL_PROVIDER must be 'smtp' in production (console/file/fake keep tokens readable)")

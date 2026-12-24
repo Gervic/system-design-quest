@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from datetime import datetime, timedelta
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -6,12 +8,40 @@ from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.models import Profile, User
 from app.core.rate_limit import client_ip, limiter
-from app.core.schemas import MeResponse, RegisterAccepted, RegisterRequest, Token, UserLogin
+from app.core import email_templates
+from app.core.email_sender import Email, send_email_safely
+from app.core.schemas import (
+    ForgotPasswordRequest, MeResponse, RegisterAccepted, RegisterRequest, ResetPasswordRequest, Token, TokenSubmit,
+    UserLogin,
+)
+from app.modules.identity import tokens
 from app.core.security import create_access_token, hash_password, verify_password
 from app.core.utils import generate_id
 from app.database.session import get_db
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+def _mail(user: User, kind: str, token: str = "") -> Email:
+    language = user.profile.language if user.profile and user.profile.language in ("en", "pt-BR") else "en"
+    subject, body = email_templates.render(kind, language, email_templates.link(kind, language, token))
+    return Email(to=user.email, subject=subject, body=body)
+
+
+def _send_verification(db: Session, user: User, background: BackgroundTasks) -> None:
+    raw = tokens.issue(db, user.id, tokens.VERIFY_EMAIL, timedelta(hours=settings.EMAIL_VERIFY_TTL_HOURS))
+    background.add_task(send_email_safely, _mail(user, "verify_email", raw))
+
+
+def _invalid_token() -> HTTPException:
+    return HTTPException(status.HTTP_400_BAD_REQUEST, {"code": "invalid_token"})
+
+
+def _limit_token_attempts(request: Request) -> None:
+    key = f"token:ip:{client_ip(request)}"
+    if limiter.count(key, settings.AUTH_WINDOW_SECONDS) >= settings.AUTH_TOKEN_ATTEMPTS_MAX_PER_IP:
+        raise _too_many(key)
+    limiter.hit(key, settings.AUTH_WINDOW_SECONDS)
 
 
 def _too_many(key: str) -> HTTPException:
@@ -23,7 +53,7 @@ def _too_many(key: str) -> HTTPException:
 
 
 @router.post("/register", response_model=RegisterAccepted, status_code=status.HTTP_202_ACCEPTED)
-def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+def register(payload: RegisterRequest, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     ip_key = f"register:ip:{client_ip(request)}"
     if limiter.count(ip_key, settings.AUTH_WINDOW_SECONDS) >= settings.AUTH_REGISTER_MAX_PER_IP:
         raise _too_many(ip_key)
@@ -32,8 +62,14 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
     # The answer must not reveal whether the e-mail is already registered: an existing address gets the same
     # response as a new one (and pays the same hashing cost). The client then signs in, which only works for
     # the real owner of the address.
-    if db.query(User).filter(User.email == email).first():
+    existing = db.query(User).filter(User.email == email).first()
+    if existing:
         hash_password(payload.password)
+        # Tell the real owner (and only them) that someone tried; at most one notice per address per window.
+        notice_key = f"register-notice:{email}"
+        if limiter.count(notice_key, settings.AUTH_WINDOW_SECONDS) == 0:
+            limiter.hit(notice_key, settings.AUTH_WINDOW_SECONDS)
+            background.add_task(send_email_safely, _mail(existing, "account_exists"))
         return RegisterAccepted()
     if db.query(Profile).filter(Profile.username == payload.username).first():
         raise HTTPException(status.HTTP_409_CONFLICT, "Username already taken")
@@ -54,6 +90,7 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
         if db.query(User).filter(User.email == email).first():
             return RegisterAccepted()
         raise HTTPException(status.HTTP_409_CONFLICT, "Username already taken")
+    _send_verification(db, user, background)
     return RegisterAccepted()
 
 
@@ -91,3 +128,61 @@ def logout(current_user: User = Depends(get_current_user), db: Session = Depends
 @router.get("/me", response_model=MeResponse)
 def me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def verify_email(payload: TokenSubmit, request: Request, db: Session = Depends(get_db)):
+    """The token in the e-mailed link is the credential, so this route needs no session."""
+    _limit_token_attempts(request)
+    user_id = tokens.consume(db, payload.token, tokens.VERIFY_EMAIL)
+    if user_id is None:
+        raise _invalid_token()
+    db.query(User).filter(User.id == user_id, User.email_verified_at.is_(None)).update({User.email_verified_at: datetime.utcnow()})
+    db.commit()
+
+
+@router.post("/resend-verification", response_model=RegisterAccepted, status_code=status.HTTP_202_ACCEPTED)
+def resend_verification(background: BackgroundTasks, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if current_user.email_verified_at is not None:
+        return RegisterAccepted()
+    key = f"resend:user:{current_user.id}"
+    if limiter.count(key, settings.AUTH_WINDOW_SECONDS) >= settings.AUTH_RESEND_MAX_PER_USER:
+        raise _too_many(key)
+    limiter.hit(key, settings.AUTH_WINDOW_SECONDS)
+    _send_verification(db, current_user, background)
+    return RegisterAccepted()
+
+
+@router.post("/forgot-password", response_model=RegisterAccepted, status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(payload: ForgotPasswordRequest, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
+    """Always answers the same, whether or not the address has an account (no account enumeration)."""
+    window = settings.AUTH_WINDOW_SECONDS
+    ip_key = f"forgot:ip:{client_ip(request)}"
+    if limiter.count(ip_key, window) >= settings.AUTH_FORGOT_MAX_PER_IP:
+        raise _too_many(ip_key)
+    limiter.hit(ip_key, window)
+    email = payload.email.lower()
+    email_key = f"forgot:email:{email}"
+    user = db.query(User).filter(User.email == email).first()
+    over_limit = limiter.count(email_key, window) >= settings.AUTH_FORGOT_MAX_PER_EMAIL
+    limiter.hit(email_key, window)  # unknown addresses count too, so the limit says nothing about existence
+    if user is not None and user.is_active and not over_limit:
+        raw = tokens.issue(db, user.id, tokens.RESET_PASSWORD, timedelta(minutes=settings.PASSWORD_RESET_TTL_MINUTES))
+        background.add_task(send_email_safely, _mail(user, "reset_password", raw))
+    return RegisterAccepted()
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT, response_class=Response)
+def reset_password(payload: ResetPasswordRequest, request: Request, db: Session = Depends(get_db)):
+    _limit_token_attempts(request)
+    user_id = tokens.consume(db, payload.token, tokens.RESET_PASSWORD)
+    user = db.get(User, user_id) if user_id else None
+    if user is None or not user.is_active:
+        raise _invalid_token()
+    user.password_hash = hash_password(payload.new_password)
+    user.token_version = (user.token_version or 0) + 1  # every existing session ends
+    if user.email_verified_at is None:  # the link reached the mailbox, so the address is proven
+        user.email_verified_at = datetime.utcnow()
+    db.commit()
+    tokens.revoke_all(db, user.id, tokens.RESET_PASSWORD)
+    limiter.reset(f"login:email:{user.email}")  # a reset also clears the login lock-out for that address

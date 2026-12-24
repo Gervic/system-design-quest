@@ -42,7 +42,7 @@ and cookies, when used, must be secure and HTTP-only (10).
   clearing the cookie (the cookie is cleared even if the call fails). Costs: logout is "sign out everywhere" (there is
   no per-device session), and a token without the claim counts as version 0. Logging in again does not bump the
   version, so sessions on other devices survive a new login.
-- **There is still no refresh token:** a session ends 30 minutes after login and the learner signs in again. A sliding
+- **There is still no refresh token (next item):** a session ends 30 minutes after login and the learner signs in again. A sliding
   renewal needs the cookie to be rewritten on page loads, which server components cannot do (they would need
   middleware or a refresh handler), and a long-lived refresh token would need a session store; both are deferred.
 - **Rate limiting on `/auth/*`** (`app/core/rate_limit.py`, in-memory sliding window, answer `429` with
@@ -61,8 +61,22 @@ and cookies, when used, must be secure and HTTP-only (10).
   account with these details; if you already have one, log in"). The cost is usability: someone who forgot they
   have an account gets a vague message. A taken **username** is still reported (409) when the e-mail is new, so
   usernames can be probed (they are not shown anywhere else), though only within the registration rate limit.
-- There is no e-mail verification and no password reset (so a new address is never confirmed to belong to the person
-  who typed it).
+- **E-mail verification and password reset** (migration 0008: `users.email_verified_at`, `auth_tokens`). Tokens are
+  256-bit random values, single use, expiring (verification 24 h, reset 30 min) and stored only as a SHA-256 hash; a
+  new request replaces the earlier unused one. Registration mails a verification link; `POST /auth/verify-email`
+  confirms it (the token is the credential, no session needed; the web page confirms with a POST on load so link
+  scanners cannot burn the token). Unverified users can still log in and learn: verification is shown as a dashboard
+  banner (with a rate-limited resend), not a gate. `POST /auth/forgot-password` answers `202` for any address and
+  sends the mail from a background task, so neither the answer nor its timing depends on whether the account exists
+  (the database lookup itself is not equalised; the per-address and per-visitor limits bound probing).
+  `POST /auth/reset-password` sets the password, bumps `token_version` (every session ends), marks the address
+  verified (the link reached the mailbox) and clears the login lock-out. Signing up with an address that already
+  exists mails its owner a notice (at most one per window) pointing to the reset page, which removes the vagueness of
+  the generic sign-up message. E-mail goes through an adapter (`app/core/email_sender.py`): `smtp` (required in
+  production, `EMAIL_PROVIDER` is refused otherwise), `console`, `file` (end-to-end tests) and `fake` (unit tests);
+  delivery failures are logged without the body and never change the HTTP answer. The reset and verification pages
+  send `Referrer-Policy: no-referrer` because the token is in the URL. Limits: no mail delivery was exercised against
+  a real SMTP server (only a faked `smtplib`), and mail-bombing a victim is bounded only by the in-memory limits above.
 - The Next.js middleware only handles locales; it does not check sessions. Pages that need the user (the dashboard
   and the admin area) check the cookie on the server and redirect to the login. The data itself is protected by the
   backend, which answers 401 to every private request without a valid token.

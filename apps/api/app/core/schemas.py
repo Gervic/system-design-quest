@@ -173,6 +173,7 @@ class MeResponse(UserResponse):
     profile: Optional[ProfileResponse] = None
     # Lets the frontend show editorial links. It is a display hint only: every admin route re-checks the role.
     is_admin: bool = False
+    email_verified: bool = False
 
 # Token Schema
 class Token(BaseModel):
@@ -181,3 +182,21 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     email: Optional[str] = None
+
+
+class TokenSubmit(BaseModel):
+    """A token from an e-mailed link (e-mail verification)."""
+
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=20, max_length=200)
+
+
+class ForgotPasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=20, max_length=200)
+    new_password: str = Field(min_length=8, max_length=72)

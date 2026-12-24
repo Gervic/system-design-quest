@@ -13,6 +13,8 @@ const API_PORT = 8100;
 const apiDir = path.resolve(__dirname, '../api');
 const dbFile = path.join(apiDir, '.e2e.sqlite3');
 const python = process.env.E2E_PYTHON ?? 'python3';
+// Account e-mails are written here as JSON files instead of being sent (see e2e/mail.ts).
+export const outboxDir = path.join(apiDir, '.e2e-outbox');
 
 export default defineConfig({
   testDir: './e2e',
@@ -31,11 +33,18 @@ export default defineConfig({
   webServer: [
     {
       // A new database every run keeps the journey independent of earlier data.
-      command: `rm -f ${dbFile} && ${python} -c "from app.core.init_db import init_database; init_database()" && ${python} -m uvicorn app.main:app --port ${API_PORT}`,
+      command: `rm -rf ${dbFile} ${outboxDir} && ${python} -c "from app.core.init_db import init_database; init_database()" && ${python} -m uvicorn app.main:app --port ${API_PORT}`,
       cwd: apiDir,
       env: {
         DATABASE_URL: `sqlite:///${dbFile}`,
         SECRET_KEY: 'e2e-only-secret',
+        // Every test registers from the same address, so the per-address limits are raised for this run only.
+        AUTH_REGISTER_MAX_PER_IP: '1000',
+        AUTH_LOGIN_MAX_ATTEMPTS_PER_IP: '1000',
+        AUTH_FORGOT_MAX_PER_IP: '1000',
+        EMAIL_PROVIDER: 'file',
+        EMAIL_OUTBOX_DIR: outboxDir,
+        APP_BASE_URL: `http://localhost:${WEB_PORT}`,
       },
       url: `http://localhost:${API_PORT}/health`,
       reuseExistingServer: false,

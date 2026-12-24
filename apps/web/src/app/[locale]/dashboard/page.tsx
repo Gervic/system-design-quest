@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LogoutButton } from '@/components/LogoutButton';
+import { VerifyEmailBanner } from '@/components/VerifyEmailBanner';
 import { Link, redirect } from '@/i18n/routing';
 import { getProgress } from '@/lib/api/learning';
 import { backendMe } from '@/lib/auth/server';
@@ -26,6 +27,7 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
   return (
     <div className="mx-auto max-w-md space-y-6">
       <h1 className="text-2xl font-bold">{t('title', { name })}</h1>
+      {!me.email_verified && <VerifyEmailBanner />}
       <dl className="grid grid-cols-2 gap-4 rounded-md border border-slate-200 bg-white p-4">
         <div>
           <dt className="text-sm text-slate-600">{t('careerLevel')}</dt>

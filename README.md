@@ -46,7 +46,9 @@ engineering rules and module boundaries.
 ## 🎮 What works today (MVP)
 
 - **Accounts** — register / log in; the language (`en`, `pt-BR`) is an explicit preference. The session
-  is an `httpOnly` cookie set by the Next.js server; the browser never sees the API token.
+  is an `httpOnly` cookie set by the Next.js server; the browser never sees the API token. Logout revokes the token,
+  e-mail addresses are confirmed through a mailed link, and a forgotten password is reset through one (rate limited,
+  and the answers never reveal whether an address has an account).
 - **Learning Engine** — localized lessons with server-graded quizzes.
 - **Gamification** — XP granted only by the backend, once per event (retry-safe), career levels and achievements.
 - **Missions** — all five Tech Foundations missions are playable, in order: each one unlocks when the previous one is
@@ -72,8 +74,9 @@ engineering rules and module boundaries.
 - Failover is modelled only at the load balancer: the simulator does not yet route around a failed load balancer or
   database (no replicas), so those stay single points of failure.
 - The simulator counts requests, not time: it finds bottlenecks but does not measure latency (the lessons say so).
-- The Anthropic content adapter has been tested with fake clients only. A first real generation needs your own
-  `ANTHROPIC_API_KEY` and should be reviewed by hand.
+- The Anthropic content adapter was verified once against the real API (`claude-haiku-5-5`, one lesson). Other
+  models and topics need your own `ANTHROPIC_API_KEY`, and every draft must be reviewed by hand before publishing.
+- Account e-mails are only exercised with fakes and files; sending through a real SMTP server is untested.
 - The simulator is an educational model, not a benchmark. Its assumptions are listed with every result.
 - The mentor's conversation is not restored after a page reload (it is kept on the server).
 - Tested on Python 3.9 and Node 22 (CI). Other versions are untested.
@@ -112,6 +115,9 @@ engineering rules and module boundaries.
    cd apps/web
    npm install && npm run dev
    ```
+
+   Account e-mails (confirmation, password reset) are printed in the API log by default (`EMAIL_PROVIDER=console`), so
+   in development copy the link from there. Set `EMAIL_PROVIDER=smtp` and the `SMTP_*` variables to send real mail.
 
 5. **Open**
    - App: http://localhost:3000/en (or `/pt-BR`)
