@@ -307,6 +307,7 @@ class ArchitectureProject(Base):
 
 class ArchitectureVersion(Base):
     __tablename__ = "architecture_versions"
+    __table_args__ = (UniqueConstraint("project_id", "version_number", name="uq_architecture_versions_project_number"),)
     
     id = Column(String(36), primary_key=True)
     project_id = Column(String(36), ForeignKey("architecture_projects.id"), nullable=False)

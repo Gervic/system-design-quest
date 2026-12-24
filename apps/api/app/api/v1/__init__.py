@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import auth
+from app.modules.architecture.router import router as architecture_router
 from app.modules.gamification.router import router as gamification_router
 from app.modules.learning.router import router as learning_router
 from app.modules.missions.router import router as missions_router
@@ -10,3 +11,4 @@ api_router.include_router(auth.router)
 api_router.include_router(learning_router)
 api_router.include_router(missions_router)
 api_router.include_router(gamification_router)
+api_router.include_router(architecture_router)
