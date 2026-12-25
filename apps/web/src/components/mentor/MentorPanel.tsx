@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { FormAlert } from '@/components/FormAlert';
 import { useRouter } from '@/i18n/routing';
@@ -77,6 +77,7 @@ function MentorBubble({ reply }: { reply: MentorReply }) {
 
 export function MentorPanel({ architectureId, missionId }: { architectureId: string; missionId: string | null }) {
   const t = useTranslations('mentor');
+  const locale = useLocale();
   const router = useRouter();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [sessionId, setSessionId] = useState<string | undefined>();
@@ -94,7 +95,10 @@ export function MentorPanel({ architectureId, missionId }: { architectureId: str
     setSending(true);
     setError(null);
     setNotice('');
-    const result = await sendMentorMessage({ message: clean, session_id: sessionId, mission_id: missionId, architecture_id: architectureId });
+    const result = await sendMentorMessage({
+      message: clean, session_id: sessionId, mission_id: missionId, architecture_id: architectureId,
+      language: locale === 'pt-BR' ? 'pt-BR' : 'en',
+    });
     setSending(false);
     if (!result.ok) {
       if (result.code === 'unauthorized') router.push('/login');

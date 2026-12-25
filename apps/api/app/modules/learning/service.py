@@ -47,7 +47,11 @@ class ContentUnavailableError(Exception):
     pass
 
 
-def _language(user: User) -> str:
+def _language(user: User, requested: Optional[str] = None) -> str:
+    """The language of the content to show: the one the learner is browsing in (when the request names a supported
+    one), else the profile preference, else English."""
+    if requested:
+        return requested
     return user.profile.language if user.profile and user.profile.language else FALLBACK_LANGUAGE
 
 
@@ -64,8 +68,8 @@ def _status(progress: Optional[LessonProgress]) -> str:
     return progress.status if progress and progress.status else "not_started"
 
 
-def list_tracks(db: Session, user: User) -> List[schemas.TrackOut]:
-    language = _language(user)
+def list_tracks(db: Session, user: User, requested_language: Optional[str] = None) -> List[schemas.TrackOut]:
+    language = _language(user, requested_language)
     progress = {p.lesson_id: p for p in db.query(LessonProgress).filter_by(user_id=user.id)}
     tracks = db.query(Track).filter(Track.is_active.is_(True)).order_by(Track.order).all()
     out = []
@@ -115,9 +119,9 @@ def _quiz_for(lesson: Lesson, language: str) -> Optional[Quiz]:
     return None
 
 
-def get_lesson(db: Session, user: User, lesson_id: str) -> schemas.LessonOut:
+def get_lesson(db: Session, user: User, lesson_id: str, requested_language: Optional[str] = None) -> schemas.LessonOut:
     lesson = _active_lesson(db, lesson_id)
-    language = _language(user)
+    language = _language(user, requested_language)
     version = _latest_published(lesson.content, language)
     if version is None:
         raise NotFoundError
@@ -142,7 +146,8 @@ def get_lesson(db: Session, user: User, lesson_id: str) -> schemas.LessonOut:
 
 def complete_lesson(db: Session, user: User, lesson_id: str) -> schemas.LessonCompleteOut:
     lesson = _active_lesson(db, lesson_id)
-    if _latest_published(lesson.content, _language(user)) is None:
+    # Completing does not depend on the language the learner read it in: any published version counts.
+    if not any(v.is_published for v in lesson.content):
         raise NotFoundError
     progress = db.query(LessonProgress).filter_by(user_id=user.id, lesson_id=lesson.id).first()
     if progress is None:

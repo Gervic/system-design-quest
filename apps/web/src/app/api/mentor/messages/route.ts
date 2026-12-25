@@ -11,10 +11,11 @@ export async function POST(req: Request) {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return NextResponse.json({ code: 'invalid' }, { status: 422 });
   }
-  const { message, session_id, mission_id, architecture_id } = body;
+  const { message, session_id, mission_id, architecture_id, language } = body;
   if (
     typeof message !== 'string' || message.trim() === '' || message.length > MAX_CHARS ||
-    !optionalId(session_id) || !optionalId(mission_id) || !optionalId(architecture_id)
+    !optionalId(session_id) || !optionalId(mission_id) || !optionalId(architecture_id) ||
+    !(language === undefined || language === 'en' || language === 'pt-BR')
   ) {
     return NextResponse.json({ code: 'invalid' }, { status: 422 });
   }
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
   if (typeof session_id === 'string') payload.session_id = session_id;
   if (typeof mission_id === 'string') payload.mission_id = mission_id;
   if (typeof architecture_id === 'string') payload.architecture_id = architecture_id;
+  if (language === 'en' || language === 'pt-BR') payload.language = language;
 
   const result = await authedFetch<unknown>('/mentor/messages', { method: 'POST', body: JSON.stringify(payload) });
   if (result.ok) return NextResponse.json(result.data);

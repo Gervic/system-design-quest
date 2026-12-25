@@ -10,11 +10,14 @@ export async function sendMentorMessage(input: {
   session_id?: string;
   mission_id?: string | null;
   architecture_id?: string | null;
+  /** The language the page is shown in; the mentor answers in it. */
+  language?: 'en' | 'pt-BR';
 }): Promise<MentorResult> {
   const body: Record<string, string> = { message: input.message };
   if (input.session_id) body.session_id = input.session_id;
   if (input.mission_id) body.mission_id = input.mission_id;
   if (input.architecture_id) body.architecture_id = input.architecture_id;
+  if (input.language) body.language = input.language;
   let res: Response;
   try {
     res = await fetch('/api/mentor/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

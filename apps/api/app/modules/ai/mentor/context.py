@@ -24,14 +24,17 @@ class ContextNotFoundError(Exception):
     """The mission or architecture does not exist or is not the user's."""
 
 
-def _locale(user: User) -> str:
-    return "pt-BR" if (user.profile and user.profile.language == "pt-BR") else "en"
+def _locale(user: User, requested: Optional[str] = None) -> str:
+    language = requested or (user.profile.language if user.profile else None)
+    return "pt-BR" if language == "pt-BR" else "en"
 
 
-def build_context(db: Session, user: User, mission_id: Optional[str], architecture_id: Optional[str]) -> MentorContext:
+def build_context(
+    db: Session, user: User, mission_id: Optional[str], architecture_id: Optional[str], language: Optional[str] = None
+) -> MentorContext:
     xp = (user.profile.total_xp if user.profile else 0) or 0
     stage = levels.career_for(xp)
-    base = dict(locale=_locale(user), career_stage=stage, level=LEVEL_BY_STAGE.get(stage, "beginner"))
+    base = dict(locale=_locale(user, language), career_stage=stage, level=LEVEL_BY_STAGE.get(stage, "beginner"))
 
     mission_slug, met, unmet = None, (), ()
     if mission_id:

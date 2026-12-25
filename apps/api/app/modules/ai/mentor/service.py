@@ -96,7 +96,7 @@ def send_message(db: Session, user: User, payload: schemas.MessageIn, provider: 
         session, mission_id, architecture_id = None, payload.mission_id, payload.architecture_id
 
     try:
-        context = ctx_mod.build_context(db, user, mission_id, architecture_id)
+        context = ctx_mod.build_context(db, user, mission_id, architecture_id, payload.language)
     except ctx_mod.ContextNotFoundError:
         raise NotFoundError
 

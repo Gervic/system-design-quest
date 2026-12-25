@@ -12,6 +12,8 @@ class MessageIn(BaseModel):
     session_id: Optional[str] = Field(default=None, max_length=36)
     mission_id: Optional[str] = Field(default=None, max_length=36)
     architecture_id: Optional[str] = Field(default=None, max_length=36)
+    # The language the learner is browsing in; the reply uses it instead of the profile preference when given.
+    language: Optional[Literal["en", "pt-BR"]] = None
 
     @field_validator("message")
     @classmethod

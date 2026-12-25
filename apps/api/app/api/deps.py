@@ -1,4 +1,6 @@
-from fastapi import Depends, HTTPException, status
+from typing import Optional
+
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -36,3 +38,16 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     if not user.is_admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required")
     return user
+
+
+_SUPPORTED_LANGUAGES = {"en": "en", "pt-br": "pt-BR", "pt": "pt-BR"}
+
+
+def requested_language(accept_language: Optional[str] = Header(default=None)) -> Optional[str]:
+    """The language the client is browsing in, from `Accept-Language` (the web app sends its locale there), or None
+    when the header is missing or names nothing we support. Only the first tag is used; the value is mapped to a
+    known code, never echoed."""
+    if not accept_language:
+        return None
+    first = accept_language.split(",")[0].split(";")[0].strip().lower()
+    return _SUPPORTED_LANGUAGES.get(first)

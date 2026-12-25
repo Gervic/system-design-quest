@@ -186,3 +186,60 @@ def test_progress_is_isolated_per_user(client, seeded):
     assert a["completed_lesson_ids"] == [lesson["id"]] and a["passed_quiz_ids"] == [quiz["id"]]
     assert (b["total_xp"], b["lessons_completed"], b["passed_quiz_ids"]) == (0, 0, [])
     assert _first_lesson(client, bia)["status"] == "not_started"
+
+
+# ---- the language of the content follows the language the learner is browsing in ---------------------------------
+
+def _with_language(headers, language):
+    return {**headers, "Accept-Language": language}
+
+
+def test_content_follows_the_requested_language_over_the_profile(client, seeded):
+    ana = make_user(client, "ana", "en")  # the profile says English
+    pt = _with_language(ana, "pt-BR")
+    lesson = _first_lesson(client, ana)
+    assert client.get(f"{API}/lessons/{lesson['id']}", headers=ana).json()["language"] == "en"
+    body = client.get(f"{API}/lessons/{lesson['id']}", headers=pt).json()
+    assert body["language"] == "pt-BR" and body["title"] == "Cliente, Servidor e Banco de Dados"
+    assert "Cliente, Servidor e Banco de Dados" in {l["title"] for l in _lessons(client, pt)}
+    # ...and the other way round
+    bia = make_user(client, "bia", "pt-BR")
+    assert client.get(f"{API}/lessons/{lesson['id']}", headers=_with_language(bia, "en")).json()["language"] == "en"
+
+
+def test_the_quiz_of_the_requested_language_is_served(client, seeded):
+    ana = _with_language(make_user(client, "ana", "en"), "pt-BR")
+    lesson = _first_lesson(client, ana)
+    quiz_id = client.get(f"{API}/lessons/{lesson['id']}", headers=ana).json()["quiz"]["id"]
+    assert seeded.get(Quiz, quiz_id).language == "pt-BR"
+
+
+@pytest.mark.parametrize("value,expected", [("pt", "pt-BR"), ("PT-br", "pt-BR"), ("pt-BR,en;q=0.8", "pt-BR"), ("en-US", None), ("fr", None), ("", None), ("<script>", None)])
+def test_accept_language_is_mapped_to_a_known_code_or_ignored(value, expected):
+    from app.api.deps import requested_language
+
+    assert requested_language(value) == expected
+
+
+def test_unsupported_language_falls_back_to_the_profile(client, seeded):
+    bia = make_user(client, "bia", "pt-BR")
+    lesson = _first_lesson(client, bia)
+    body = client.get(f"{API}/lessons/{lesson['id']}", headers=_with_language(bia, "fr")).json()
+    assert body["language"] == "pt-BR"
+
+
+def test_a_requested_language_without_a_translation_falls_back_to_english(client, seeded):
+    ana = make_user(client, "ana", "en")
+    lesson = _first_lesson(client, ana)
+    seeded.query(ContentVersion).filter_by(lesson_id=lesson["id"], language="pt-BR").delete()
+    seeded.commit()
+    body = client.get(f"{API}/lessons/{lesson['id']}", headers=_with_language(ana, "pt-BR")).json()
+    assert body["language"] == "en"
+
+
+def test_completing_a_lesson_works_whatever_language_it_was_read_in(client, seeded):
+    ana = make_user(client, "ana", "en")
+    lesson = _first_lesson(client, ana)
+    seeded.query(ContentVersion).filter_by(lesson_id=lesson["id"], language="en").delete()  # only pt-BR exists
+    seeded.commit()
+    assert client.post(f"{API}/lessons/{lesson['id']}/complete", headers=ana).status_code == 200

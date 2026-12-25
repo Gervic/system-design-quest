@@ -1300,6 +1300,8 @@ export interface components {
         MessageIn: {
             /** Architecture Id */
             architecture_id?: string | null;
+            /** Language */
+            language?: ("en" | "pt-BR") | null;
             /** Message */
             message: string;
             /** Mission Id */
@@ -2618,7 +2620,9 @@ export interface operations {
     lesson_api_v1_lessons__lesson_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "accept-language"?: string | null;
+            };
             path: {
                 lesson_id: string;
             };
@@ -3110,7 +3114,9 @@ export interface operations {
     tracks_api_v1_tracks_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "accept-language"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -3123,6 +3129,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrackOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

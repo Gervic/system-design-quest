@@ -48,14 +48,14 @@ describe('MentorPanel', () => {
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/mentor/messages');
-    expect(JSON.parse(init.body as string)).toEqual({ message: 'I added a cache', mission_id: 'mis-1', architecture_id: 'arch-1' });
+    expect(JSON.parse(init.body as string)).toEqual({ message: 'I added a cache', mission_id: 'mis-1', architecture_id: 'arch-1', language: 'en' });
     expect(screen.getByLabelText('Your message')).toHaveValue('');
 
     await user.type(screen.getByLabelText('Your message'), 'and a queue');
     await user.click(screen.getByRole('button', { name: 'Send' }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(JSON.parse((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body as string)).toEqual({
-      message: 'and a queue', session_id: 'sess-1', mission_id: 'mis-1', architecture_id: 'arch-1',
+      message: 'and a queue', session_id: 'sess-1', mission_id: 'mis-1', architecture_id: 'arch-1', language: 'en',
     });
   });
 
@@ -80,7 +80,7 @@ describe('MentorPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Quero uma dica' }));
     expect(await screen.findByText('Assunto: um componente sobrecarregado')).toBeInTheDocument();
     const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
-    expect(body).toEqual({ message: 'Preciso de uma dica', architecture_id: 'arch-1' });
+    expect(body).toEqual({ message: 'Preciso de uma dica', architecture_id: 'arch-1', language: 'pt-BR' });
   });
 
   it('never renders mentor or learner text as HTML', async () => {

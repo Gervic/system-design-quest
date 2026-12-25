@@ -307,3 +307,18 @@ def test_the_provider_gets_only_bounded_sanitized_context(client, seeded, monkey
     assert ("browser", "api_server") in ctx.connections
     dumped = repr(ctx)
     assert "ana@example.com" not in dumped and "ana" not in {t for t in ctx.components}  # no identity or labels in context
+
+
+def test_the_mentor_answers_in_the_language_the_learner_is_browsing_in(client, seeded):
+    ana = make_user(client, "ana", "en")  # profile says English
+    assert "Vamos com calma" in _send(client, ana, language="pt-BR").json()["reply"]["text"]
+    assert "Let's take it one small step" in _send(client, ana, language="en").json()["reply"]["text"]
+    assert "Let's take it one small step" in _send(client, ana).json()["reply"]["text"]  # no language: the profile
+    bia = make_user(client, "bia", "pt-BR")
+    assert "Let's take it one small step" in _send(client, bia, language="en").json()["reply"]["text"]
+
+
+def test_the_mentor_rejects_unsupported_languages(client, seeded):
+    ana = make_user(client, "ana", "en")
+    for bad in ("fr", "", "<script>"):
+        assert _send(client, ana, language=bad).status_code == 422
